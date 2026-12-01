@@ -7,12 +7,13 @@ import { CodeEnhancer } from './features/codeEnhancer'
 import { LinkProcessor } from './features/linkProcessor'
 import { EmojiProcessor } from './features/emojiProcessor'
 import { BadgeProcessor } from './features/badgeProcessor'
+import { createLivePreviewExtension } from './features/livePreview'
 
 export default class VitePressThemePlugin extends Plugin {
   settings!: VitePressSettings
   private containerParser!: ContainerParser
   public codeEnhancer!: CodeEnhancer
-  private linkProcessor!: LinkProcessor
+  public linkProcessor!: LinkProcessor
   private emojiProcessor!: EmojiProcessor
   private badgeProcessor!: BadgeProcessor
 
@@ -36,6 +37,8 @@ export default class VitePressThemePlugin extends Plugin {
       this.emojiProcessor.processEmoji(el, ctx)
       this.badgeProcessor.processBadges(el, ctx)
     })
+
+    this.registerEditorExtension(createLivePreviewExtension(this))
 
     this.registerEvent(
       this.app.workspace.on('css-change', () => {

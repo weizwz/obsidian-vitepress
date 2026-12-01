@@ -119,6 +119,30 @@ export class LinkProcessor {
     }
   }
 
+  public async openLineLink(rawHref: string, sourcePath: string): Promise<boolean> {
+    const match = rawHref.match(/^(.*)#L(\d+)(?:-L(\d+))?$/)
+    if (!match) return false
+
+    const [, rawPath, startLineStr, endLineStr] = match
+    const startLine = parseInt(startLineStr, 10)
+    const endLine = endLineStr ? parseInt(endLineStr, 10) : undefined
+
+    let resolvedPath = rawPath
+    if (!resolvedPath) {
+      resolvedPath = sourcePath
+    } else if (sourcePath && !resolvedPath.startsWith('/')) {
+      const currentDir = sourcePath.split('/').slice(0, -1).join('/')
+      if (resolvedPath.startsWith('./') || resolvedPath.startsWith('../')) {
+        resolvedPath = this.convertRelativeLink(resolvedPath, sourcePath)
+      } else if (currentDir && !this.app.vault.getAbstractFileByPath(resolvedPath)) {
+        resolvedPath = `${currentDir}/${resolvedPath}`
+      }
+    }
+
+    await this.openWithLineHighlight(resolvedPath, startLine, endLine)
+    return true
+  }
+
   /**
    * Open file with line highlighting
    */

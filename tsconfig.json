@@ -15,7 +15,11 @@
     "noEmit": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "lib": ["DOM", "ES2018"]
+    "lib": ["DOM", "ES2018"],
+    "paths": {
+      "@codemirror/state": ["./node_modules/.pnpm/node_modules/@codemirror/state/dist/index.d.ts"],
+      "@codemirror/view": ["./node_modules/.pnpm/node_modules/@codemirror/view/dist/index.d.ts"]
+    }
   },
   "include": ["src/**/*.ts"]
 }
