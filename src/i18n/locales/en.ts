@@ -41,6 +41,15 @@ export interface LocaleMessages {
       name: string
       desc: string
     }
+    enableTerminalColors: {
+      name: string
+      desc: string
+    }
+    starshipConfig: {
+      name: string
+      desc: string
+      placeholder: string
+    }
     enableContainerParser: {
       name: string
       desc: string
@@ -143,6 +152,15 @@ export const en: LocaleMessages = {
     enableCodeLineAnnotations: {
       name: 'Code line highlights and annotations',
       desc: 'Support {1,3-5} line highlights and [!code focus/++/--/error/warning] markers'
+    },
+    enableTerminalColors: {
+      name: 'Terminal and ANSI colors',
+      desc: 'Restore Starship prompt capsules and ANSI color codes in code blocks (reading view)'
+    },
+    starshipConfig: {
+      name: 'Starship configuration',
+      desc: 'Paste your starship.toml content here (leave blank to use built-in Catppuccin Mocha preset)',
+      placeholder: 'Paste starship.toml content...'
     },
     enableContainerParser: {
       name: 'Parse VitePress containers',

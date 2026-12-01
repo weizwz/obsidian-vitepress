@@ -43,7 +43,12 @@ export class VitePressSettingTab extends PluginSettingTab {
         this.refreshDomState()
         break
       case 'enableExternalLinkFavicon':
+      case 'enableTerminalColors':
         this.plugin.updateTheme()
+        this.plugin.rerenderMarkdownViews()
+        this.refreshDomState()
+        break
+      case 'starshipConfig':
         this.plugin.rerenderMarkdownViews()
         break
       case 'showCodeLineNumbers':
@@ -166,6 +171,25 @@ export class VitePressSettingTab extends PluginSettingTab {
               type: 'toggle',
               key: 'enableCodeLineAnnotations',
               disabled: () => !this.plugin.settings.enableCodeBlocks
+            }
+          },
+          {
+            name: msg.enableTerminalColors.name,
+            desc: msg.enableTerminalColors.desc,
+            control: {
+              type: 'toggle',
+              key: 'enableTerminalColors',
+              disabled: () => !this.plugin.settings.enableCodeBlocks
+            }
+          },
+          {
+            name: msg.starshipConfig.name,
+            desc: msg.starshipConfig.desc,
+            control: {
+              type: 'text',
+              key: 'starshipConfig',
+              placeholder: msg.starshipConfig.placeholder,
+              disabled: () => !this.plugin.settings.enableCodeBlocks || !this.plugin.settings.enableTerminalColors
             }
           }
         ]
@@ -416,6 +440,39 @@ export class VitePressSettingTab extends PluginSettingTab {
             })
           )
           .setDisabled(!this.plugin.settings.enableCodeBlocks)
+      })
+      .addSetting((setting) => {
+        setting
+          .setName(msg.enableTerminalColors.name)
+          .setDesc(msg.enableTerminalColors.desc)
+          .addToggle((toggle) =>
+            toggle.setValue(this.plugin.settings.enableTerminalColors).onChange(async (value) => {
+              this.plugin.settings.enableTerminalColors = value
+              await this.plugin.saveSettings()
+              this.plugin.updateTheme()
+              this.plugin.rerenderMarkdownViews()
+              this.display()
+            })
+          )
+          .setDisabled(!this.plugin.settings.enableCodeBlocks)
+      })
+      .addSetting((setting) => {
+        setting
+          .setName(msg.starshipConfig.name)
+          .setDesc(msg.starshipConfig.desc)
+          .addTextArea((text) => {
+            text
+              .setPlaceholder(msg.starshipConfig.placeholder)
+              .setValue(this.plugin.settings.starshipConfig)
+              .onChange(async (value) => {
+                this.plugin.settings.starshipConfig = value
+                await this.plugin.saveSettings()
+                this.plugin.rerenderMarkdownViews()
+              })
+            text.inputEl.rows = 6
+            text.inputEl.addClass('vp-starship-textarea')
+          })
+          .setDisabled(!this.plugin.settings.enableCodeBlocks || !this.plugin.settings.enableTerminalColors)
       })
 
     // Features

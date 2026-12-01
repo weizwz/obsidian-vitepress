@@ -43,6 +43,15 @@ export const zh: LocaleMessages = {
       name: '代码块高亮与标记',
       desc: '支持 {1,3-5} 行高亮及 [!code focus/++/--/error/warning] 行内标记'
     },
+    enableTerminalColors: {
+      name: '终端与 ANSI 彩色渲染',
+      desc: '在阅读模式下还原代码块中的 Starship 提示符胶囊与 ANSI 颜色代码'
+    },
+    starshipConfig: {
+      name: 'Starship 配置（starship.toml）',
+      desc: '粘贴你的 starship.toml 配置内容（留空则使用内置 Catppuccin Mocha 默认预设）',
+      placeholder: '在此粘贴 starship.toml 内容...'
+    },
     enableContainerParser: {
       name: '解析 VitePress 容器',
       desc: '将 ::: 语法解析并渲染为提示容器、折叠块和代码组'

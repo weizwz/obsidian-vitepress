@@ -1099,3 +1099,46 @@ body.theme-dark.vitepress-theme .markdown-rendered kbd:active {
   font-size: 0.8em;
   opacity: 0.6;
 }
+
+.vp-starship-textarea {
+  width: 100%;
+  min-width: 280px;
+  font-family: var(--font-monospace);
+  font-size: 12px;
+}
+
+body.vitepress-theme.vp-feature-terminal-colors .vp-code-block .vp-term-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 1.45em;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+body.vitepress-theme.vp-feature-terminal-colors .vp-code-block .vp-term-cap {
+  position: relative;
+  font-style: normal;
+  overflow: visible;
+}
+
+body.vitepress-theme.vp-feature-terminal-colors .vp-code-block .vp-term-cap-svg {
+  display: block;
+  width: calc(0.68em + 1px);
+  height: 100%;
+  margin: 0 -0.5px;
+  flex-shrink: 0;
+}
+
+body.vitepress-theme.vp-feature-terminal-colors .vp-code-block .vp-term-sr {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  font-size: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.vitepress-theme.vp-feature-terminal-colors .vp-code-block .vp-term-char {
+  background-color: transparent;
+}

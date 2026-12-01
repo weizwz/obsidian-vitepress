@@ -1,6 +1,8 @@
 import { MarkdownPostProcessorContext } from 'obsidian'
 import type VitePressThemePlugin from '../main'
 import { appendCodeIcon, getCodeIconSvg } from './codeIcons'
+import { getStarshipRule } from './starshipParser'
+import { renderTerminalLine } from './terminalRenderer'
 
 interface FenceMeta {
   filename: string
@@ -200,26 +202,28 @@ export class CodeEnhancer {
 
     const enableAnnotations = this.plugin.settings.enableCodeLineAnnotations
     const showLineNumbers = this.plugin.settings.showCodeLineNumbers
+    const enableTerminalColors = this.plugin.settings.enableTerminalColors
 
-    if (!enableAnnotations && !showLineNumbers) return
+    if (!enableAnnotations && !showLineNumbers && !enableTerminalColors) return
 
-    this.processCodeLines(wrapper, pre, code)
+    this.processCodeLines(wrapper, pre, code, pureLang)
 
     let isApplying = false
     const observer = new MutationObserver(() => {
       if (isApplying) return
       if (!code.querySelector('.vp-code-line')) {
         isApplying = true
-        this.processCodeLines(wrapper, pre, code)
+        this.processCodeLines(wrapper, pre, code, pureLang)
         isApplying = false
       }
     })
     observer.observe(code, { childList: true })
   }
 
-  private processCodeLines(wrapper: HTMLElement, pre: HTMLElement, code: HTMLElement): void {
+  private processCodeLines(wrapper: HTMLElement, pre: HTMLElement, code: HTMLElement, pureLang = ''): void {
     const enableAnnotations = this.plugin.settings.enableCodeLineAnnotations
     const showLineNumbers = this.plugin.settings.showCodeLineNumbers
+    const enableTerminalColors = this.plugin.settings.enableTerminalColors
 
     const lines = this.splitCodeIntoLines(code)
     if (lines.length === 0) return
@@ -300,6 +304,14 @@ export class CodeEnhancer {
     })
 
     wrapper.classList.toggle('has-focused-lines', hasFocus)
+
+    if (enableTerminalColors) {
+      const starshipRule = getStarshipRule(this.plugin.settings.starshipConfig)
+      const isAnsiBlock = pureLang.toLowerCase() === 'ansi'
+      lines.forEach((lineEl) => {
+        renderTerminalLine(lineEl, starshipRule, isAnsiBlock)
+      })
+    }
 
     const existingNumbers = wrapper.querySelector('.vp-line-numbers')
     if (existingNumbers) {

@@ -10,6 +10,8 @@ export interface VitePressSettings {
 
   showCodeLineNumbers: boolean
   enableCodeLineAnnotations: boolean
+  enableTerminalColors: boolean
+  starshipConfig: string
 
   enableContainerParser: boolean
   enableLinkProcessing: boolean
@@ -34,6 +36,8 @@ export const DEFAULT_SETTINGS: VitePressSettings = {
 
   showCodeLineNumbers: true,
   enableCodeLineAnnotations: true,
+  enableTerminalColors: false,
+  starshipConfig: '',
 
   enableContainerParser: true,
   enableLinkProcessing: true,
