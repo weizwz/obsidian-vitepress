@@ -69,13 +69,14 @@
    - **匹配条件**：行文本（去除行首空白后）以配置的起始符（如 ``）开头，且包含后续分隔符（`` / ``）及提示符（`❯` / `❮`）。
    - **分段着色流程**：
      1. 按 `format` 中定义的 Powerline 分隔符（``、``、``）依次切分提示符前缀。
-     2. 为每个分隔符与中间槽位内容创建 `<span class="vp-term-seg">`，通过 `setCssProps({ color, backgroundColor })` 注入前景色与背景色。
-     3. 匹配 `` 后的 `$character`（`❯`）并应用 `bold` + 对应前景色。
-     4. **命令保留**：`❯` 之后的命令内容（如 `curl -s ipinfo.io`）保留原有 DOM 节点或纯文本，不破坏后续语法高亮。
-   - **容错降级**：若分隔符数量与 `format` 槽位数不一致（例如用户手动删减了中间字符），按模块特征图标（``、``、``、`` 等）做二次对齐匹配，未匹配段回退默认前景色。
+     2. 为文字槽位创建 `<span class="vp-term-seg">`，通过 `setCssProps({ color, 'background-color': bg })` 注入前景色与背景色。
+     3. **Powerline 矢量分隔符（SVG）**：针对 ``（`\ue0b6`）、``（`\ue0b4`）、``（`\ue0b0`）、``（`\ue0b2`），使用 `createElementNS` 生成内联矢量 `<svg class="vp-term-cap-svg">`（`viewBox="0 0 10 20"`，`preserveAspectRatio="none"`）替代字体字形，彻底解决浏览器盒模型与字体度量差异导致的高度错位问题；同时将原字符保留在隐藏的 `<span class="vp-term-sr">` 中，确保复制功能完整。
+     4. 匹配 `` 后的 `$character`（`❯`）并应用 `bold` + 对应前景色。
+     5. **命令保留**：计算提示符前缀总字符长度，精确剥离 `lineEl` 头部文本节点后插入彩色 `DocumentFragment`，`❯` 之后的命令内容（如 `curl -s ipinfo.io`）保留原有 Prism 语法高亮 `<span>` 节点。
+   - **容错降级**：若分隔符数量与 `format` 槽位数不一致，按顺序复用/回退槽位样式，过渡符自动取前后槽位背景色衔接。
 
 2. **标准 ANSI SGR 解析（补充兼容）**：
-   - 当代码块语言为 `ansi`，或行内包含 `\x1b[` / `\u001b[` / `\e[` 控制符时，按状态机解析 SGR 参数（支持重置 `0`、粗体 `1`、标准 16 色 `30-37`/`40-47`/`90-97`/`100-107`、256 色 `38;5;n`/`48;5;n`、TrueColor `38;2;r;g;b`/`48;2;r;g;b`），生成带 `vp-term-ansi` 类的 `<span>` 节点并剥离不可见控制字符。
+   - 当代码块语言为 `ansi`，或行内包含 `\x1b[`（通过 `String.fromCharCode(27)` 动态构建正则以规避 ESLint `no-control-regex`）、`\e[`、`\033[` 控制符时，按状态机解析 SGR 参数（支持重置 `0`、粗体 `1`、斜体 `3`、标准 16 色 `30-37`/`40-47`/`90-97`/`100-107`、256 色 `38;5;n`/`48;5;n`、TrueColor `38;2;r;g;b`/`48;2;r;g;b`），生成带 `vp-term-seg` 类的 `<span>` 节点并剥离控制字符。
 
 ### 3.4 与 `CodeEnhancer` 集成（`src/features/codeEnhancer.ts`）
 
@@ -91,9 +92,12 @@
 ### 3.5 静态样式（`styles.css`）
 
 在 `styles.css` 中新增以下静态样式规则（遵循不动态注入 `<style>` 的审核规范）：
-- `.vp-term-seg`：`display: inline-block; line-height: 1.4;`（或与 `.vp-code-line` 行高严格对齐，消除 Powerline 胶囊上下边缘缝隙）。
-- `.vp-term-powerline`：确保字体优先级包含常见 Nerd Font 回退，避免符号间距错位。
-- `.vp-term-bold`：`font-weight: 700;`。
+- `.vp-starship-textarea`：设置页多行配置输入框样式（等宽字体、`12px`）。
+- `.vp-term-seg`：`display: inline-flex; align-items: center; height: 1.35em; line-height: 1.35; vertical-align: middle;`（锁定胶囊统一高度，避免撑高行号）。
+- `.vp-term-cap`：`position: relative; font-style: normal; overflow: visible;`。
+- `.vp-term-cap-svg`：`display: block; width: calc(0.68em + 1px); height: 100%; margin: 0 -0.5px; flex-shrink: 0;`（`0.68em` 匹配 `1.35em` 高度的正半圆弧度，`±0.5px` 消除相邻块间的亚像素白缝）。
+- `.vp-term-sr`：`position: absolute; width: 0; height: 0; overflow: hidden; font-size: 0; opacity: 0; pointer-events: none;`（隐藏原始 Powerline 字符，仅保留 `textContent` 供复制）。
+- `.vp-term-char`：`background-color: transparent;`。
 
 ---
 
@@ -109,10 +113,10 @@
 
 ---
 
-## 5. 实施步骤清单
+## 5. 实施结果与验证
 
-1. **类型与设置**：更新 `src/types/settings.ts`、`src/settings.ts`、`src/i18n/locales/zh.ts`、`src/i18n/locales/en.ts` 与 `src/main.ts`。
-2. **解析器实现**：编写 `src/features/starshipParser.ts`，内置基于当前 `starship.toml` 的默认配置并支持自定义 TOML 解析。
-3. **渲染器实现**：编写 `src/features/terminalRenderer.ts`，实现 Powerline 槽位分段着色与标准 ANSI SGR 解析。
-4. **代码块集成**：在 `src/features/codeEnhancer.ts` 的 `processCodeLines` 中接入终端行渲染。
-5. **样式微调与验证**：在 `styles.css` 补充对齐样式；执行 `pnpm lint`、`pnpm type-check` 与 `pnpm build`，并在 Obsidian 阅读模式下实测截图中的两段命令行效果。
+1. **类型与设置**（已完成）：更新 `src/types/settings.ts`、`src/settings.ts`、`src/i18n/locales/zh.ts`、`src/i18n/locales/en.ts` 与 `src/main.ts`。
+2. **解析器实现**（已完成）：编写 `src/features/starshipParser.ts`，内置 Catppuccin Mocha 默认配置并支持自定义 TOML 解析与缓存。
+3. **渲染器实现**（已完成）：编写 `src/features/terminalRenderer.ts`，实现 Powerline 矢量 SVG 胶囊渲染、命令高亮保留与标准 ANSI SGR 解析。
+4. **代码块集成与样式**（已完成）：在 `src/features/codeEnhancer.ts` 的 `processCodeLines` 中接入渲染逻辑，并在 `styles.css` 完成矢量对齐样式。
+5. **文档与验证**（已完成）：更新 `README.md` 与 `README.zh.md`（配图 `src/asset/images/ansi.png`），并通过 `pnpm type-check`、`pnpm lint` 与 `pnpm build` 验证。
