@@ -60,6 +60,10 @@ Main features:
 
 ![warning](src/asset/images/warning.png)
 
+### Terminal & ANSI Colors (Starship)
+
+![ansi](src/asset/images/ansi.png)
+
 ## Compatibility
 
 | Feature                                                                                         | Reading Mode | Live Preview | Source Mode |
@@ -70,6 +74,7 @@ Main features:
 | Emoji (`:emoji:`)                                                                               |      ✅       |      ❌       |      ❌      |
 | Code group (code-group)                                                                         |      ✅       |      ❌       |      ❌      |
 | Code block enhancements (language label / filename / line numbers / highlights / diff / alerts) |      ✅       |      ❌       |      ❌      |
+| Terminal and ANSI colors (Starship prompt capsules / ANSI escape sequences)                     |      ✅       |      ❌       |      ❌      |
 | Link enhancements (external favicons / relative paths / line highlight links)                   |      ✅       |      ❌       |      ❌      |
 | Table / Typography styles                                                                       |      ✅       |      ✅       |      ❌      |
 
@@ -86,6 +91,8 @@ Main features:
 | Code block corner radius             | Border radius in pixels for code blocks and code groups (0–16 px)                                    |       `8`       |
 | Show line numbers                    | Display line numbers alongside code blocks in reading view                                           |        ✅        |
 | Code line highlights and annotations | Support `{1,3-5}` line highlights and `[!code focus/++/--/error/warning]` markers                    |        ✅        |
+| Terminal and ANSI colors             | Restore Starship prompt capsules and ANSI color codes in code blocks (reading view)                  |        ❌        |
+| Starship configuration               | Paste your `starship.toml` content (leave blank to use built-in Catppuccin Mocha preset)             |        -        |
 | Parse VitePress containers           | Convert `:::` syntax to alert containers, details blocks, and code groups                            |        ✅        |
 | Process links                        | Enhance external and VitePress-style internal links                                                  |        ✅        |
 | Show external link favicons          | Fetch site favicons for external links via favicon.im                                                |        ✅        |
