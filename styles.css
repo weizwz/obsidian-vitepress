@@ -473,6 +473,10 @@ body.vitepress-theme.vp-feature-code-blocks .markdown-rendered :not(pre)>code {
   background-color: color-mix(in srgb, var(--main-color) 10%, transparent);
 }
 
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line span.cm-inline-code {
+  background-color: color-mix(in srgb, var(--main-color) 10%, transparent);
+}
+
 body.vitepress-theme.vp-feature-code-blocks .markdown-rendered pre {
   margin: 0;
   border-radius: 0;
@@ -1168,4 +1172,297 @@ body.vitepress-theme.vp-feature-link-favicon .vp-cm-link-icon {
 
 body.theme-dark.vitepress-theme.vp-feature-link-favicon .vp-cm-link-icon {
   filter: brightness(0.8);
+}
+
+/* ────────────────────────────────────────────────────────
+ * Live Preview Phase 2: Blockquote
+ * ──────────────────────────────────────────────────────── */
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.HyperMD-quote {
+  background-color: color-mix(in srgb, var(--main-color) 10%, transparent);
+  border-left: 4px solid var(--main-color);
+  padding-inline-end: 16px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote::before,
+body.vitepress-theme.vp-feature-containers .markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote .cm-blockquote-border::before {
+  display: none;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line:not(.HyperMD-quote) + .cm-line.HyperMD-quote,
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-content > .cm-line.HyperMD-quote:first-child {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  padding-top: 12px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.HyperMD-quote:has(+ .cm-line:not(.HyperMD-quote)),
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-content > .cm-line.HyperMD-quote:last-child {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  padding-bottom: 12px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.HyperMD-quote .cm-inline-code {
+  background-color: color-mix(in srgb, var(--main-color) 15%, transparent);
+}
+
+/* ────────────────────────────────────────────────────────
+ * Live Preview Phase 2: Custom Containers
+ * ──────────────────────────────────────────────────────── */
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container {
+  border-left: 5px solid var(--vp-cm-container-border, var(--vp-c-gray-1));
+  border-right: 1px solid var(--vp-cm-container-border, var(--vp-c-gray-1));
+  background: var(--vp-cm-container-bg, var(--vp-c-gray-soft));
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-begin {
+  border-top: 1px solid var(--vp-cm-container-border, var(--vp-c-gray-1));
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  padding-top: 14px;
+  padding-bottom: 6px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-end {
+  border-bottom: 1px solid var(--vp-cm-container-border, var(--vp-c-gray-1));
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  padding-bottom: 14px;
+  min-height: 14px;
+  line-height: 14px;
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-info {
+  --vp-cm-container-bg: var(--vp-c-gray-soft);
+  --vp-cm-container-border: var(--vp-c-gray-1);
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-note {
+  --vp-cm-container-bg: var(--vp-c-indigo-soft);
+  --vp-cm-container-border: var(--vp-c-indigo-1);
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-tip {
+  --vp-cm-container-bg: var(--vp-c-green-soft);
+  --vp-cm-container-border: var(--vp-c-green-1);
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-important {
+  --vp-cm-container-bg: var(--vp-c-purple-soft);
+  --vp-cm-container-border: var(--vp-c-purple-1);
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-warning {
+  --vp-cm-container-bg: var(--vp-c-yellow-soft);
+  --vp-cm-container-border: var(--vp-c-yellow-1);
+}
+
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-danger,
+body.vitepress-theme.vp-feature-containers .markdown-source-view.is-live-preview .cm-line.vp-cm-container-caution {
+  --vp-cm-container-bg: var(--vp-c-red-soft);
+  --vp-cm-container-border: var(--vp-c-red-1);
+}
+
+body.vitepress-theme.vp-feature-containers .vp-cm-container-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: var(--callout-title-weight, 600);
+  color: var(--vp-cm-container-border, var(--vp-c-gray-1));
+}
+
+body.vitepress-theme.vp-feature-containers .vp-cm-container-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+body.vitepress-theme.vp-feature-containers .vp-cm-container-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+body.vitepress-theme.vp-feature-containers .vp-cm-container-footer {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+/* ────────────────────────────────────────────────────────
+ * Live Preview Phase 2: Code Block Enhancements
+ * ──────────────────────────────────────────────────────── */
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-begin {
+  position: relative;
+  border-top-left-radius: var(--vp-code-block-radius, 8px);
+  border-top-right-radius: var(--vp-code-block-radius, 8px);
+  border-top: 1px solid var(--background-modifier-border);
+  border-left: 1px solid var(--background-modifier-border);
+  border-right: 1px solid var(--background-modifier-border);
+  background: var(--code-background);
+  padding: 8px 16px;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-begin.vp-cm-code-has-title {
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 20px;
+  padding-left: 60px;
+  font-family: var(--font-interface);
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header.has-title {
+  justify-content: space-between;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--mac-window-red);
+  box-shadow:
+    20px 0 0 var(--mac-window-yellow),
+    40px 0 0 var(--mac-window-green);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-title-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-title-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-lang {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-faint);
+  user-select: none;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line {
+  position: relative;
+  border-left: 1px solid var(--background-modifier-border);
+  border-right: 1px solid var(--background-modifier-border);
+  background-color: var(--code-background);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-has-line-number {
+  padding-left: 3.8em;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-has-line-number::before {
+  content: attr(data-vp-line);
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3em;
+  padding-right: 0.7em;
+  border-right: 1px solid var(--background-modifier-border);
+  color: var(--text-faint);
+  text-align: right;
+  font-family: var(--font-monospace);
+  font-size: 0.85em;
+  user-select: none;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-highlighted {
+  background-color: color-mix(in srgb, var(--text-muted) 12%, var(--code-background));
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-highlighted.vp-cm-has-line-number::before {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-diff.vp-cm-code-add {
+  background-color: color-mix(in srgb, var(--vp-c-green-1) 12%, var(--code-background));
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-diff.vp-cm-code-add::after {
+  content: '+';
+  position: absolute;
+  left: 3.1em;
+  top: 0;
+  color: var(--vp-c-green-1);
+  pointer-events: none;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-diff.vp-cm-code-remove {
+  background-color: color-mix(in srgb, var(--vp-c-red-1) 12%, var(--code-background));
+  opacity: 0.75;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-diff.vp-cm-code-remove::after {
+  content: '-';
+  position: absolute;
+  left: 3.1em;
+  top: 0;
+  color: var(--vp-c-red-1);
+  pointer-events: none;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line:not(.vp-cm-has-line-number).vp-cm-code-diff::after {
+  left: 0.4em;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-warning {
+  background-color: color-mix(in srgb, var(--vp-c-yellow-1) 12%, var(--code-background));
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-error {
+  background-color: color-mix(in srgb, var(--vp-c-red-1) 12%, var(--code-background));
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-line.vp-cm-code-unfocused {
+  opacity: 0.4;
+  filter: blur(0.095rem);
+  transition: filter 0.35s, opacity 0.35s;
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-content:hover .cm-line.vp-cm-code-line.vp-cm-code-unfocused {
+  opacity: 1;
+  filter: blur(0);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-end {
+  border-bottom-left-radius: var(--vp-code-block-radius, 8px);
+  border-bottom-right-radius: var(--vp-code-block-radius, 8px);
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-left: 1px solid var(--background-modifier-border);
+  border-right: 1px solid var(--background-modifier-border);
+  background: var(--code-background);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-end.vp-cm-code-end-hidden {
+  color: transparent;
+  min-height: 8px;
+  line-height: 8px;
 }

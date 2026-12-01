@@ -10,7 +10,48 @@ interface FenceMeta {
   lineAnnotations: Record<number, string[]>
 }
 
-const ANNOTATION_REGEX = /\s*(?:\/\/|#|--|\/\*|<!--)\s*\[!code\s+(highlight|hl|focus|\+\+|--|error|warning)(?::(\d+))?\]\s*(?:\*\/|-->)?\s*$/i
+export const ANNOTATION_REGEX = /\s*(?:\/\/|#|--|\/\*|<!--)\s*\[!code\s+(highlight|hl|focus|\+\+|--|error|warning)(?::(\d+))?\]\s*(?:\*\/|-->)?\s*$/i
+
+export function directiveToClasses(directive: string): string[] {
+  if (directive === 'highlight' || directive === 'hl') {
+    return ['highlighted']
+  }
+  if (directive === 'focus') {
+    return ['has-focus']
+  }
+  if (directive === '++') {
+    return ['diff', 'add']
+  }
+  if (directive === '--') {
+    return ['diff', 'remove']
+  }
+  if (directive === 'error') {
+    return ['highlighted', 'error']
+  }
+  if (directive === 'warning') {
+    return ['highlighted', 'warning']
+  }
+  return []
+}
+
+export function parseLineRanges(rangeStr: string): string {
+  const lineSet = new Set<number>()
+  for (const part of rangeStr.split(',')) {
+    const trimmed = part.trim()
+    if (!trimmed) continue
+    const range = trimmed.match(/^(\d+)\s*-\s*(\d+)$/)
+    if (range) {
+      const start = parseInt(range[1], 10)
+      const end = parseInt(range[2], 10)
+      for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
+        lineSet.add(i)
+      }
+    } else if (/^\d+$/.test(trimmed)) {
+      lineSet.add(parseInt(trimmed, 10))
+    }
+  }
+  return Array.from(lineSet).join(',')
+}
 
 export class CodeEnhancer {
   private plugin: VitePressThemePlugin
@@ -74,7 +115,7 @@ export class CodeEnhancer {
           const highlightMatch = header.match(/\{([0-9,\s-]+)\}/)
           metas.push({
             filename: filenameMatch ? filenameMatch[1].trim() : '',
-            highlightLines: highlightMatch ? this.parseLineRanges(highlightMatch[1]) : '',
+            highlightLines: highlightMatch ? parseLineRanges(highlightMatch[1]) : '',
             lineAnnotations: {}
           })
         }
@@ -89,7 +130,7 @@ export class CodeEnhancer {
           if (match && currentMeta) {
             const directive = match[1].toLowerCase()
             const count = match[2] ? Math.max(1, parseInt(match[2], 10)) : 1
-            const classes = this.directiveToClasses(directive)
+            const classes = directiveToClasses(directive)
             for (let i = 0; i < count; i++) {
               const targetLine = fenceLineNo + i
               if (!currentMeta.lineAnnotations[targetLine]) {
@@ -107,47 +148,6 @@ export class CodeEnhancer {
     }
 
     return metas
-  }
-
-  private directiveToClasses(directive: string): string[] {
-    if (directive === 'highlight' || directive === 'hl') {
-      return ['highlighted']
-    }
-    if (directive === 'focus') {
-      return ['has-focus']
-    }
-    if (directive === '++') {
-      return ['diff', 'add']
-    }
-    if (directive === '--') {
-      return ['diff', 'remove']
-    }
-    if (directive === 'error') {
-      return ['highlighted', 'error']
-    }
-    if (directive === 'warning') {
-      return ['highlighted', 'warning']
-    }
-    return []
-  }
-
-  private parseLineRanges(rangeStr: string): string {
-    const lineSet = new Set<number>()
-    for (const part of rangeStr.split(',')) {
-      const trimmed = part.trim()
-      if (!trimmed) continue
-      const range = trimmed.match(/^(\d+)\s*-\s*(\d+)$/)
-      if (range) {
-        const start = parseInt(range[1], 10)
-        const end = parseInt(range[2], 10)
-        for (let i = Math.min(start, end); i <= Math.max(start, end); i++) {
-          lineSet.add(i)
-        }
-      } else if (/^\d+$/.test(trimmed)) {
-        lineSet.add(parseInt(trimmed, 10))
-      }
-    }
-    return Array.from(lineSet).join(',')
   }
 
   public enhanceSingleBlock(pre: HTMLElement): void {
@@ -268,7 +268,7 @@ export class CodeEnhancer {
 
         const extracted = this.extractAndStripAnnotation(lineEl)
         if (extracted) {
-          const added = this.directiveToClasses(extracted.directive)
+          const added = directiveToClasses(extracted.directive)
           for (let i = 0; i < extracted.count; i++) {
             const targetIdx = index + i
             if (targetIdx >= lines.length) break

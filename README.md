@@ -68,14 +68,16 @@ Main features:
 
 | Feature                                                                                         | Reading Mode | Live Preview |
 | ----------------------------------------------------------------------------------------------- | :----------: | :----------: |
-| Alert containers (info/note/tip/important/warning/danger/caution)                               |      ✅       |      ❌       |
+| Frontmatter Properties                                                                          |      ✅       |      ✅       |
+| Alert containers (info/note/tip/important/warning/danger/caution)                               |      ✅       |      ✅       |
+| Blockquote                                                                                      |      ✅       |      ✅       |
 | Collapsible container (details)                                                                 |      ✅       |      ❌       |
-| Badge component (Badge)                                                                         |      ✅       |      ❌       |
-| Emoji (`:emoji:`)                                                                               |      ✅       |      ❌       |
+| Badge component (Badge)                                                                         |      ✅       |      ✅       |
+| Emoji (`:emoji:`)                                                                               |      ✅       |      ✅       |
 | Code group (code-group)                                                                         |      ✅       |      ❌       |
-| Code block enhancements (language label / filename / line numbers / highlights / diff / alerts) |      ✅       |      ❌       |
+| Code block enhancements (language label / filename / line numbers / highlights / diff / alerts) |      ✅       |      ✅       |
 | Terminal and ANSI colors (Starship prompt capsules / ANSI escape sequences)                     |      ✅       |      ❌       |
-| Link enhancements (external favicons / relative paths / line highlight links)                   |      ✅       |      ❌       |
+| Link enhancements (external favicons / relative paths / line highlight links)                   |      ✅       |      ✅       |
 | Table / Typography styles                                                                       |      ✅       |      ✅       |
 
 ## Settings

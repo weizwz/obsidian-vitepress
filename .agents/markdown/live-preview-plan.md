@@ -52,6 +52,13 @@
    - 首行 fence 在光标离开时挂载语言标签与文件名 Widget。
 2. **提示容器（`::: info` / `note` / `tip` / `important` / `warning` / `danger` / `caution`）**：
    - 仿照 Obsidian Callout 方式，使用 `StateField` 轻量扫描 `:::` 边界（仅 `docChanged` 时更新区间），结合 `visibleRanges` 为容器内各行添加 `Decoration.line` 边框与背景色，保留内部所有 Markdown 的实时预览与编辑能力。
+3. **引用块（Blockquote，`>`）**：
+   - **触发条件**：`plugin.settings.enableContainers === true` 且处于 `.markdown-source-view.is-live-preview`。
+   - **实现机制**：
+     - 复用 Obsidian CM6 原生为引用行挂载的 `.cm-line.HyperMD-quote` 类，无需额外解析逻辑。
+     - 通过 CSS 补充背景色（`color-mix(in srgb, var(--main-color) 10%, transparent)`）、左侧边框（`4px solid var(--main-color)`，覆盖原生 `.cm-blockquote-border`）及引用内行内代码（`.cm-inline-code`）底色，对齐阅读模式样式。
+     - 使用相邻选择器（`.cm-line:not(.HyperMD-quote) + .cm-line.HyperMD-quote` 与 `.HyperMD-quote:has(+ :not(.HyperMD-quote))`）或轻量首尾行标记，为连续多行引用块精确施加首行顶部圆角/上内边距、末行底部圆角/下内边距（单行同时命中首尾）。
+   - **性能**：纯 CSS / 视口级样式，零额外 JS 开销。
 
 ---
 
