@@ -1,5 +1,5 @@
 import { EditorState, Extension, Prec, RangeSetBuilder, StateField } from '@codemirror/state'
-import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from '@codemirror/view'
+import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType, keymap } from '@codemirror/view'
 import { editorLivePreviewField } from 'obsidian'
 import emojiData from '../data/emoji'
 import type VitePressThemePlugin from '../main'
@@ -17,6 +17,7 @@ const WIKI_LINK_REGEX = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
 const FENCE_OPEN_REGEX = /^\s*(`{3,}|~{3,})(.*)$/
 const CONTAINER_OPEN_REGEX = /^\s*:::\s*(info|note|tip|important|warning|danger|caution)(?:\s+(.*))?$/i
 const CONTAINER_CLOSE_REGEX = /^\s*:::\s*$/
+const CALLOUT_OPEN_REGEX = /^\s*>\s*\[!(info|note|tip|important|warning|danger|caution)\](?:[+-])?(?:\s|$)/i
 
 interface SpanRange {
   from: number
@@ -500,9 +501,10 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
         const enableBadge = plugin.settings.enableBadgeProcessor
         const enableLink = plugin.settings.enableLinkProcessing
         const enableCodeBlocks = plugin.settings.enableCodeBlocks
-        const enableContainers = plugin.settings.enableContainers && plugin.settings.enableContainerParser
+        const enableContainerStyles = plugin.settings.enableContainers
+        const enableContainers = enableContainerStyles && plugin.settings.enableContainerParser
 
-        if (!enableEmoji && !enableBadge && !enableLink && !enableCodeBlocks && !enableContainers) {
+        if (!enableEmoji && !enableBadge && !enableLink && !enableCodeBlocks && !enableContainerStyles) {
           return Decoration.none
         }
 
@@ -571,16 +573,40 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
               addLineDecoration(lineDecos, line.from, classes)
             }
           }
+        }
 
-          const maxCheckLine = Math.min(state.doc.lines, maxLine + 1)
+        if (enableContainerStyles) {
           const isQuoteLine = (lineNo: number): boolean => {
             if (lineNo < 1 || lineNo > state.doc.lines) return false
             if (fencedMeta.has(lineNo)) return false
             return /^\s*>/.test(state.doc.line(lineNo).text)
           }
+
+          let activeCalloutType: string | null = null
           for (let lineNo = minLine; lineNo <= maxLine; lineNo++) {
-            if (isQuoteLine(lineNo) && (lineNo === state.doc.lines || (lineNo < maxCheckLine && !isQuoteLine(lineNo + 1)))) {
-              const line = state.doc.line(lineNo)
+            if (!isQuoteLine(lineNo)) {
+              activeCalloutType = null
+              continue
+            }
+
+            const isBlockStart = lineNo === 1 || !isQuoteLine(lineNo - 1)
+            if (isBlockStart || lineNo === minLine) {
+              let startLine = lineNo
+              while (startLine > 1 && isQuoteLine(startLine - 1)) {
+                startLine--
+              }
+              const match = state.doc.line(startLine).text.match(CALLOUT_OPEN_REGEX)
+              activeCalloutType = match ? match[1].toLowerCase() : null
+            }
+
+            const line = state.doc.line(lineNo)
+            if (activeCalloutType) {
+              const calloutClasses = ['vp-cm-callout', `vp-cm-callout-${activeCalloutType}`]
+              if (isBlockStart) calloutClasses.push('vp-cm-callout-begin')
+              addLineDecoration(lineDecos, line.from, calloutClasses)
+            }
+
+            if (lineNo === state.doc.lines || !isQuoteLine(lineNo + 1)) {
               addLineDecoration(lineDecos, line.from, ['vp-cm-quote-end'])
             }
           }
@@ -860,5 +886,88 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
     }
   })
 
-  return [containerBlocksField, Prec.highest(livePreviewPlugin), linkClickHandler]
+  const fenceBackspaceHandler = keymap.of([
+    {
+      key: 'Backspace',
+      run: (view) => {
+        if (!plugin.settings.enableCodeBlocks) return false
+        if (!view.state.field(editorLivePreviewField, false)) return false
+
+        const { state } = view
+        if (state.selection.ranges.length !== 1) return false
+        const sel = state.selection.main
+        if (!sel.empty) return false
+
+        const line = state.doc.lineAt(sel.from)
+        const offset = sel.from - line.from
+
+        const sameLineMatch = line.text.match(/^(\s*)(`{3,})\s*\2\s*$/)
+        if (sameLineMatch) {
+          const indentLen = sameLineMatch[1].length
+          const fenceLen = sameLineMatch[2].length
+          if (offset > indentLen && offset <= indentLen + fenceLen) {
+            view.dispatch({
+              changes: { from: line.from + indentLen, to: line.to, insert: '' },
+              selection: { anchor: line.from + indentLen }
+            })
+            return true
+          }
+          return false
+        }
+
+        const openMatch = line.text.match(/^(\s*)(`{3,})\s*$/)
+        if (!openMatch) return false
+
+        const indentLen = openMatch[1].length
+        const fence = openMatch[2]
+        if (offset <= indentLen || offset > indentLen + fence.length) return false
+
+        let inFence = false
+        let activeChar = ''
+        let activeLen = 0
+        let isOpening = false
+        for (let i = 1; i <= line.number; i++) {
+          const text = state.doc.line(i).text
+          if (!inFence) {
+            const m = text.match(FENCE_OPEN_REGEX)
+            if (m) {
+              inFence = true
+              activeChar = m[1][0]
+              activeLen = m[1].length
+              if (i === line.number) isOpening = true
+            }
+          } else {
+            const trimmed = text.trim()
+            if (trimmed.length >= activeLen && trimmed.split('').every((ch) => ch === activeChar)) {
+              inFence = false
+            }
+          }
+        }
+        if (!isOpening) return false
+
+        const closeRegex = new RegExp(`^\\s*\`{${fence.length},}\\s*$`)
+        let closeLineNo: number | null = null
+        if (line.number + 1 <= state.doc.lines && closeRegex.test(state.doc.line(line.number + 1).text)) {
+          closeLineNo = line.number + 1
+        } else if (
+          line.number + 2 <= state.doc.lines &&
+          state.doc.line(line.number + 1).text.trim() === '' &&
+          closeRegex.test(state.doc.line(line.number + 2).text)
+        ) {
+          closeLineNo = line.number + 2
+        }
+
+        if (closeLineNo === null) return false
+
+        const closeLine = state.doc.line(closeLineNo)
+        view.dispatch({
+          changes: { from: line.from + indentLen, to: closeLine.to, insert: '' },
+          selection: { anchor: line.from + indentLen }
+        })
+        return true
+      }
+    }
+  ])
+
+  return [containerBlocksField, Prec.highest(fenceBackspaceHandler), Prec.highest(livePreviewPlugin), linkClickHandler]
 }
