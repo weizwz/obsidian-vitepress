@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, SettingDefinitionItem, SettingGroup } from 'obsidian'
+import { App, ButtonComponent, Notice, PluginSettingTab, SettingDefinitionItem, SettingGroup } from 'obsidian'
 import type VitePressThemePlugin from './main'
 import { DEFAULT_SETTINGS, type VitePressSettings } from './types/settings'
 import type { LanguageSetting } from './i18n'
@@ -10,6 +10,19 @@ export class VitePressSettingTab extends PluginSettingTab {
   constructor(app: App, plugin: VitePressThemePlugin) {
     super(app, plugin)
     this.plugin = plugin
+  }
+
+  private setDestructiveButton(button: ButtonComponent): ButtonComponent {
+    const setDestructive = Reflect.get(button, 'setDestructive')
+    if (typeof setDestructive === 'function') {
+      setDestructive.call(button)
+      return button
+    }
+    const setWarning = Reflect.get(button, 'setWarning')
+    if (typeof setWarning === 'function') {
+      setWarning.call(button)
+    }
+    return button
   }
 
   private refreshSettingTab(fullUpdate = false): void {
@@ -317,8 +330,7 @@ export class VitePressSettingTab extends PluginSettingTab {
             desc: msg.resetDefaults.desc,
             render: (setting) => {
               setting.addButton((button) =>
-                button
-                  .setWarning()
+                this.setDestructiveButton(button)
                   .setButtonText(msg.resetDefaults.button)
                   .onClick(async () => {
                     this.plugin.settings = { ...DEFAULT_SETTINGS }
@@ -337,6 +349,10 @@ export class VitePressSettingTab extends PluginSettingTab {
   }
 
   display(): void {
+    this.renderLegacySettings()
+  }
+
+  private renderLegacySettings(): void {
     const { containerEl } = this
     containerEl.empty()
 
@@ -357,7 +373,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               this.plugin.settings.language = value as LanguageSetting
               await this.plugin.saveSettings()
               this.plugin.rerenderMarkdownViews()
-              this.display()
+              this.renderLegacySettings()
             })
         )
     })
@@ -374,7 +390,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               this.plugin.settings.followObsidianTheme = value
               this.plugin.updateTheme()
               await this.plugin.saveSettings()
-              this.display()
+              this.renderLegacySettings()
             })
           )
       })
@@ -442,7 +458,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               await this.plugin.saveSettings()
               this.plugin.updateTheme()
               this.plugin.rerenderMarkdownViews()
-              this.display()
+              this.renderLegacySettings()
             })
           )
       })
@@ -467,7 +483,6 @@ export class VitePressSettingTab extends PluginSettingTab {
             slider
               .setLimits(0, 16, 1)
               .setValue(this.plugin.settings.codeBlockRadius)
-              .setDynamicTooltip()
               .onChange(async (value) => {
                 this.plugin.settings.codeBlockRadius = value
                 this.plugin.updateTheme()
@@ -517,7 +532,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               await this.plugin.saveSettings()
               this.plugin.updateTheme()
               this.plugin.rerenderMarkdownViews()
-              this.display()
+              this.renderLegacySettings()
             })
           )
           .setDisabled(!this.plugin.settings.enableCodeBlocks)
@@ -578,7 +593,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               this.plugin.updateTheme()
               await this.plugin.saveSettings()
               this.plugin.rerenderMarkdownViews()
-              this.display()
+              this.renderLegacySettings()
             })
           )
       })
@@ -664,15 +679,14 @@ export class VitePressSettingTab extends PluginSettingTab {
           .setName(msg.resetDefaults.name)
           .setDesc(msg.resetDefaults.desc)
           .addButton((button) =>
-            button
-              .setWarning()
+            this.setDestructiveButton(button)
               .setButtonText(msg.resetDefaults.button)
               .onClick(async () => {
                 this.plugin.settings = { ...DEFAULT_SETTINGS }
                 await this.plugin.saveSettings()
                 this.plugin.updateTheme()
                 this.plugin.rerenderMarkdownViews()
-                this.display()
+                this.renderLegacySettings()
                 new Notice(msg.resetDefaults.notice)
               })
           )

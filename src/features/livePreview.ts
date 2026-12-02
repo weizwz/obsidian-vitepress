@@ -114,12 +114,11 @@ class KbdWidget extends WidgetType {
   }
 
   toDOM(view: EditorView): HTMLElement {
-    const el = document.createElement('kbd')
-    el.className = 'vp-cm-kbd'
-    el.textContent = this.text
-    if (this.title) {
-      el.setAttribute('title', this.title)
-    }
+    const el = createEl('kbd', {
+      cls: 'vp-cm-kbd',
+      text: this.text,
+      attr: this.title ? { title: this.title } : undefined
+    })
     el.addEventListener('mousedown', (event) => {
       if (event.button !== 0) return
       if (!view.state.field(editorLivePreviewField, false)) return
