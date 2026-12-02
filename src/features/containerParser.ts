@@ -71,7 +71,7 @@ export class ContainerParser {
   }
 
   private requestGlobalScan() {
-    if (this.globalScanQueued) return
+    if (!this.plugin.settings.enableContainerParser || this.globalScanQueued) return
 
     this.globalScanQueued = true
     window.requestAnimationFrame(() => {
@@ -194,6 +194,7 @@ export class ContainerParser {
    * 扫描整个 section 的直接子元素，寻找 ::: code-group 和结尾 ::: 的配对
    */
   private processCodeGroupsInSection(section: Element): void {
+    if (!this.plugin.settings.enableContainerParser) return
     const children = Array.from(section.children)
     let startIndex = -1
 
@@ -345,7 +346,9 @@ export class ContainerParser {
       contentEl.appendChild(rawPreClone)
 
       // 对 Clone 的 pre 运行增强逻辑（绑定独立的 Copy 按钮等）
-      this.plugin.codeEnhancer.enhanceSingleBlock(rawPreClone)
+      if (this.plugin.settings.enableCodeBlocks) {
+        this.plugin.codeEnhancer.enhanceSingleBlock(rawPreClone)
+      }
 
       contentsEl.appendChild(contentEl)
       tabIndex++

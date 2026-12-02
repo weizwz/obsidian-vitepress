@@ -6,7 +6,11 @@ export interface VitePressSettings {
   enableCodeBlocks: boolean
   enableContainers: boolean
   enableTypography: boolean
+  enableTables: boolean
+  enableKbd: boolean
   codeBlockRadius: number
+
+  enableLivePreview: boolean
 
   showCodeLineNumbers: boolean
   enableCodeLineAnnotations: boolean
@@ -32,11 +36,15 @@ export const DEFAULT_SETTINGS: VitePressSettings = {
   enableCodeBlocks: true,
   enableContainers: true,
   enableTypography: true,
+  enableTables: true,
+  enableKbd: true,
   codeBlockRadius: 8,
+
+  enableLivePreview: true,
 
   showCodeLineNumbers: true,
   enableCodeLineAnnotations: true,
-  enableTerminalColors: false,
+  enableTerminalColors: true,
   starshipConfig: '',
 
   enableContainerParser: true,

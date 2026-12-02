@@ -39,9 +39,14 @@ export class VitePressSettingTab extends PluginSettingTab {
         break
       case 'customPrimaryColor':
       case 'enableTypography':
-      case 'enableContainers':
+      case 'enableTables':
       case 'codeBlockRadius':
         this.plugin.updateTheme()
+        break
+      case 'enableContainers':
+      case 'enableKbd':
+        this.plugin.updateTheme()
+        this.plugin.rerenderMarkdownViews()
         break
       case 'enableCodeBlocks':
       case 'enableLinkProcessing':
@@ -58,6 +63,7 @@ export class VitePressSettingTab extends PluginSettingTab {
       case 'starshipConfig':
         this.plugin.rerenderMarkdownViews()
         break
+      case 'enableLivePreview':
       case 'showCodeLineNumbers':
       case 'enableCodeLineAnnotations':
       case 'enableContainerParser':
@@ -130,6 +136,22 @@ export class VitePressSettingTab extends PluginSettingTab {
             }
           },
           {
+            name: msg.enableTables.name,
+            desc: msg.enableTables.desc,
+            control: {
+              type: 'toggle',
+              key: 'enableTables'
+            }
+          },
+          {
+            name: msg.enableKbd.name,
+            desc: msg.enableKbd.desc,
+            control: {
+              type: 'toggle',
+              key: 'enableKbd'
+            }
+          },
+          {
             name: msg.enableCodeBlocks.name,
             desc: msg.enableCodeBlocks.desc,
             control: {
@@ -153,7 +175,8 @@ export class VitePressSettingTab extends PluginSettingTab {
               key: 'codeBlockRadius',
               min: 0,
               max: 16,
-              step: 1
+              step: 1,
+              disabled: () => !this.plugin.settings.enableCodeBlocks
             }
           }
         ]
@@ -205,6 +228,14 @@ export class VitePressSettingTab extends PluginSettingTab {
         type: 'group',
         heading: msg.groups.features,
         items: [
+          {
+            name: msg.enableLivePreview.name,
+            desc: msg.enableLivePreview.desc,
+            control: {
+              type: 'toggle',
+              key: 'enableLivePreview'
+            }
+          },
           {
             name: msg.enableContainerParser.name,
             desc: msg.enableContainerParser.desc,
@@ -378,6 +409,31 @@ export class VitePressSettingTab extends PluginSettingTab {
       })
       .addSetting((setting) => {
         setting
+          .setName(msg.enableTables.name)
+          .setDesc(msg.enableTables.desc)
+          .addToggle((toggle) =>
+            toggle.setValue(this.plugin.settings.enableTables).onChange(async (value) => {
+              this.plugin.settings.enableTables = value
+              await this.plugin.saveSettings()
+              this.plugin.updateTheme()
+            })
+          )
+      })
+      .addSetting((setting) => {
+        setting
+          .setName(msg.enableKbd.name)
+          .setDesc(msg.enableKbd.desc)
+          .addToggle((toggle) =>
+            toggle.setValue(this.plugin.settings.enableKbd).onChange(async (value) => {
+              this.plugin.settings.enableKbd = value
+              await this.plugin.saveSettings()
+              this.plugin.updateTheme()
+              this.plugin.rerenderMarkdownViews()
+            })
+          )
+      })
+      .addSetting((setting) => {
+        setting
           .setName(msg.enableCodeBlocks.name)
           .setDesc(msg.enableCodeBlocks.desc)
           .addToggle((toggle) =>
@@ -399,6 +455,7 @@ export class VitePressSettingTab extends PluginSettingTab {
               this.plugin.settings.enableContainers = value
               await this.plugin.saveSettings()
               this.plugin.updateTheme()
+              this.plugin.rerenderMarkdownViews()
             })
           )
       })
@@ -417,6 +474,7 @@ export class VitePressSettingTab extends PluginSettingTab {
                 await this.plugin.saveSettings()
               })
           )
+          .setDisabled(!this.plugin.settings.enableCodeBlocks)
       })
 
     // Code blocks
@@ -486,6 +544,18 @@ export class VitePressSettingTab extends PluginSettingTab {
     // Features
     new SettingGroup(containerEl)
       .setHeading(msg.groups.features)
+      .addSetting((setting) => {
+        setting
+          .setName(msg.enableLivePreview.name)
+          .setDesc(msg.enableLivePreview.desc)
+          .addToggle((toggle) =>
+            toggle.setValue(this.plugin.settings.enableLivePreview).onChange(async (value) => {
+              this.plugin.settings.enableLivePreview = value
+              await this.plugin.saveSettings()
+              this.plugin.rerenderMarkdownViews()
+            })
+          )
+      })
       .addSetting((setting) => {
         setting
           .setName(msg.enableContainerParser.name)

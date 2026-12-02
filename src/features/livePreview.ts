@@ -1,4 +1,4 @@
-import { EditorState, Extension, Prec, RangeSetBuilder, StateField } from '@codemirror/state'
+import { EditorState, Extension, Prec, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state'
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType, keymap } from '@codemirror/view'
 import { editorLivePreviewField } from 'obsidian'
 import emojiData from '../data/emoji'
@@ -8,6 +8,8 @@ import { appendCodeIcon, getCodeIconSvg } from './codeIcons'
 import { CONTAINER_SVG_ICONS } from './containerParser'
 
 const emojiMap = new Map<string, string>(Object.entries(emojiData))
+
+export const refreshLivePreviewEffect = StateEffect.define<null>()
 
 const EMOJI_REGEX = /:([a-zA-Z0-9_+-]+):/g
 const BADGE_REGEX = /<Badge\s+([^>]+?)\s*\/>/gi
@@ -544,19 +546,23 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
       }
 
       update(update: ViewUpdate) {
-        if (update.docChanged || update.viewportChanged || update.selectionSet) {
+        const shouldRefresh = update.transactions.some((tr) =>
+          tr.effects.some((effect) => effect.is(refreshLivePreviewEffect))
+        )
+        if (shouldRefresh || update.docChanged || update.viewportChanged || update.selectionSet) {
           this.decorations = this.buildDecorations(update.view)
         }
       }
 
       buildDecorations(view: EditorView): DecorationSet {
         const { state } = view
-        if (!state.field(editorLivePreviewField, false)) {
+        if (!plugin.settings.enableLivePreview || !state.field(editorLivePreviewField, false)) {
           return Decoration.none
         }
 
         const enableEmoji = plugin.settings.enableEmojiProcessor
         const enableBadge = plugin.settings.enableBadgeProcessor
+        const enableKbd = plugin.settings.enableKbd
         const enableLink = plugin.settings.enableLinkProcessing
         const enableCodeBlocks = plugin.settings.enableCodeBlocks
         const enableContainerStyles = plugin.settings.enableContainers
@@ -847,7 +853,7 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
               }
             }
 
-            if (text.includes('<kbd') || text.includes('<KBD')) {
+            if (enableKbd && (text.includes('<kbd') || text.includes('<KBD'))) {
               KBD_REGEX.lastIndex = 0
               let m: RegExpExecArray | null
               while ((m = KBD_REGEX.exec(text)) !== null) {
@@ -916,7 +922,7 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
 
   const linkClickHandler = EditorView.domEventHandlers({
     click: (event, view) => {
-      if (!plugin.settings.enableLinkProcessing || !plugin.settings.enableRelativeLinkResolution) return false
+      if (!plugin.settings.enableLivePreview || !plugin.settings.enableLinkProcessing || !plugin.settings.enableRelativeLinkResolution) return false
       if (!view.state.field(editorLivePreviewField, false)) return false
 
       const target = event.target as HTMLElement | null
@@ -968,7 +974,7 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
     {
       key: 'Backspace',
       run: (view) => {
-        if (!plugin.settings.enableCodeBlocks) return false
+        if (!plugin.settings.enableLivePreview || !plugin.settings.enableCodeBlocks) return false
         if (!view.state.field(editorLivePreviewField, false)) return false
 
         const { state } = view

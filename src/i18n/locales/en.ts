@@ -29,7 +29,19 @@ export interface LocaleMessages {
       name: string
       desc: string
     }
+    enableTables: {
+      name: string
+      desc: string
+    }
+    enableKbd: {
+      name: string
+      desc: string
+    }
     codeBlockRadius: {
+      name: string
+      desc: string
+    }
+    enableLivePreview: {
       name: string
       desc: string
     }
@@ -141,9 +153,21 @@ export const en: LocaleMessages = {
       name: 'Enable typography styles',
       desc: 'Apply VitePress typography (headings, links, lists)'
     },
+    enableTables: {
+      name: 'Enable table styles',
+      desc: 'Apply VitePress-style borders, padding, and header background to tables'
+    },
+    enableKbd: {
+      name: 'Enable keyboard key styles',
+      desc: 'Style <kbd> tags and render them in live preview mode'
+    },
     codeBlockRadius: {
       name: 'Code block corner radius',
       desc: 'Border radius in pixels for code blocks and code groups'
+    },
+    enableLivePreview: {
+      name: 'Enable live preview enhancements',
+      desc: 'Render VitePress code blocks, containers, badges, emojis, <kbd>, and link icons in live preview'
     },
     showCodeLineNumbers: {
       name: 'Show line numbers',

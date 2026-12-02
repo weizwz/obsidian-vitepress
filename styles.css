@@ -160,28 +160,28 @@ body.vitepress-theme.vp-feature-typography .markdown-rendered ol ul::before {
 /* ────────────────────────────────────────────────────────
  * Link Icon Styles
  * ──────────────────────────────────────────────────────── */
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./'],
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../'] {
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./'],
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../'] {
   background-image: none;
   padding-right: 0;
 }
 
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./']::before,
-body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../']::before {
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./']::before,
+body.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../']::before {
   content: '';
   position: relative;
   top: -1px;
@@ -196,15 +196,15 @@ body.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='ht
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23409eff'%3E%3Cpath d='M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z'/%3E%3Cpath d='M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z'/%3E%3C/svg%3E"));
 }
 
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./']::before,
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../']::before {
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-external-link::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not).vp-local-link::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[target='_blank']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='/']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='./']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[href^='../']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='/']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='./']::before,
+body.theme-dark.vitepress-theme.vp-feature-link-processing .markdown-rendered a:not([href^='https://img.shields.io/']):not(.not)[data-href^='../']::before {
   filter: brightness(0.8);
 }
 
@@ -813,19 +813,19 @@ body.vitepress-theme.vp-feature-code-blocks .vp-code-group-content pre {
 /* ────────────────────────────────────────────────────────
  * Table Styles
  * ──────────────────────────────────────────────────────── */
-body.vitepress-theme .markdown-rendered table {
+body.vitepress-theme.vp-feature-tables .markdown-rendered table {
   border-collapse: collapse;
   width: 100%;
   margin: 16px 0;
 }
 
-body.vitepress-theme .markdown-rendered th,
-body.vitepress-theme .markdown-rendered td {
+body.vitepress-theme.vp-feature-tables .markdown-rendered th,
+body.vitepress-theme.vp-feature-tables .markdown-rendered td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--divider-color);
 }
 
-body.vitepress-theme .markdown-rendered th {
+body.vitepress-theme.vp-feature-tables .markdown-rendered th {
   font-weight: 600;
   text-align: left;
   background: var(--background-secondary);
@@ -992,8 +992,8 @@ body.vitepress-theme.vp-feature-containers .callout[data-callout='caution'] .cal
 /* ────────────────────────────────────────────────────────
  * Keyboard Keys Styles
  * ──────────────────────────────────────────────────────── */
-body.vitepress-theme .markdown-rendered kbd,
-body.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
+body.vitepress-theme.vp-feature-kbd .markdown-rendered kbd,
+body.vitepress-theme.vp-feature-kbd .markdown-source-view.is-live-preview .vp-cm-kbd {
   margin: 0 4px;
   display: inline-block;
   min-width: 32px;
@@ -1014,17 +1014,17 @@ body.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
     0 2px 4px rgba(30, 41, 59, 0.2);
 }
 
-body.vitepress-theme .markdown-rendered kbd[title] {
+body.vitepress-theme.vp-feature-kbd .markdown-rendered kbd[title] {
   cursor: help;
 }
 
-body.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
+body.vitepress-theme.vp-feature-kbd .markdown-source-view.is-live-preview .vp-cm-kbd {
   cursor: text;
   user-select: text;
 }
 
-body.theme-dark.vitepress-theme .markdown-rendered kbd,
-body.theme-dark.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
+body.theme-dark.vitepress-theme.vp-feature-kbd .markdown-rendered kbd,
+body.theme-dark.vitepress-theme.vp-feature-kbd .markdown-source-view.is-live-preview .vp-cm-kbd {
   color: var(--text-normal);
   border-color: #475569;
   box-shadow:
@@ -1032,8 +1032,8 @@ body.theme-dark.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd
     0 2px 4px #475569;
 }
 
-body.vitepress-theme .markdown-rendered kbd:active,
-body.theme-dark.vitepress-theme .markdown-rendered kbd:active {
+body.vitepress-theme.vp-feature-kbd .markdown-rendered kbd:active,
+body.theme-dark.vitepress-theme.vp-feature-kbd .markdown-rendered kbd:active {
   transform: translateY(1px);
   box-shadow:
     0 0 0 transparent,
@@ -1178,7 +1178,7 @@ body.vitepress-theme .vp-cm-emoji {
   line-height: 1;
 }
 
-body.vitepress-theme.vp-feature-link-favicon .vp-cm-link-icon {
+body.vitepress-theme.vp-feature-link-processing .vp-cm-link-icon {
   position: relative;
   top: -1px;
   display: inline-block;
@@ -1192,7 +1192,7 @@ body.vitepress-theme.vp-feature-link-favicon .vp-cm-link-icon {
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23409eff'%3E%3Cpath d='M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224a.75.75 0 0 0 1.061 1.06l1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865.75.75 0 0 0 .977-1.138 2.5 2.5 0 0 1-.142-3.667l3-3Z'/%3E%3Cpath d='M11.603 7.963a.75.75 0 0 0-.977 1.138 2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224a.75.75 0 0 0-1.061-1.06l-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z'/%3E%3C/svg%3E"));
 }
 
-body.theme-dark.vitepress-theme.vp-feature-link-favicon .vp-cm-link-icon {
+body.theme-dark.vitepress-theme.vp-feature-link-processing .vp-cm-link-icon {
   filter: brightness(0.8);
 }
 

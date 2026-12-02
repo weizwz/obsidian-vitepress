@@ -31,9 +31,21 @@ export const zh: LocaleMessages = {
       name: '启用排版样式',
       desc: '应用 VitePress 排版规范（标题、链接、列表与行高）'
     },
+    enableTables: {
+      name: '启用表格样式',
+      desc: '为 Markdown 表格应用 VitePress 风格的边框、内边距与表头背景'
+    },
+    enableKbd: {
+      name: '启用按键标签样式',
+      desc: '美化 <kbd> 按键标签并在实时预览模式下直接渲染'
+    },
     codeBlockRadius: {
       name: '代码块圆角',
       desc: '设置代码块与代码组容器的圆角大小（px）'
+    },
+    enableLivePreview: {
+      name: '启用实时预览增强',
+      desc: '在实时预览模式下渲染代码块、提示容器、徽章、表情、<kbd> 与链接图标'
     },
     showCodeLineNumbers: {
       name: '显示代码行号',

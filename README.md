@@ -9,6 +9,7 @@ Main features:
 1. Aligns basic content styles—including headings, line height, and overall reading typography—with VitePress standards.
 2. Properly renders VitePress extended syntax, including frontmatter properties, Emojis, containers, code groups, code line highlighting / diff / warning annotations, and more.
 3. Enhances base styles and code block appearance for a cleaner, more visually appealing reading interface.
+4. Extended enhancements, including terminal rainbow capsule effects, `<kbd>` key styling, and more.
 
 ![home](src/asset/images/home.png)
 
@@ -64,6 +65,10 @@ Main features:
 
 ![ansi](src/asset/images/ansi.png)
 
+### Keyboard Key (`<kbd>`) Styling
+
+![kbd](src/asset/images/kbd.png)
+
 ## Compatibility
 
 | Feature                                                                                         | Reading Mode | Live Preview |
@@ -77,6 +82,7 @@ Main features:
 | Code group (code-group)                                                                         |      ✅       |      ❌       |
 | Code block enhancements (language label / filename / line numbers / highlights / diff / alerts) |      ✅       |      ✅       |
 | Terminal and ANSI colors (Starship prompt capsules / ANSI escape sequences)                     |      ✅       |      ❌       |
+| Keyboard key (`<kbd>`) styling                                                                  |      ✅       |      ✅       |
 | Link enhancements (external favicons / relative paths / line highlight links)                   |      ✅       |      ✅       |
 | Table / Typography styles                                                                       |      ✅       |      ✅       |
 
@@ -88,13 +94,16 @@ Main features:
 | Follow Obsidian theme                | Automatically adapt brand colors to match Obsidian accent color                                      |        ✅        |
 | Custom primary color                 | Brand color for links and accents when not following Obsidian theme                                  |    `#409eff`    |
 | Enable typography styles             | Apply VitePress typography (headings, links, lists, and line height)                                 |        ✅        |
+| Enable table styles                  | Apply VitePress-style borders, padding, and header background to Markdown tables                     |        ✅        |
+| Enable keyboard key styles           | Style `<kbd>` tags and render them directly in live preview mode                                     |        ✅        |
 | Enable code block styles             | Apply VitePress-style code blocks (window header, filename, and code groups)                         |        ✅        |
 | Enable container styles              | Apply VitePress-style alert and collapsible container styles                                         |        ✅        |
 | Code block corner radius             | Border radius in pixels for code blocks and code groups (0–16 px)                                    |       `8`       |
 | Show line numbers                    | Display line numbers alongside multi-line code blocks in reading and live preview modes              |        ✅        |
 | Code line highlights and annotations | Support `{1,3-5}` line highlights and `[!code focus/++/--/error/warning]` markers                    |        ✅        |
-| Terminal and ANSI colors             | Restore Starship prompt capsules and ANSI color codes in code blocks (reading view)                  |        ❌        |
+| Terminal and ANSI colors             | Restore Starship prompt capsules and ANSI color codes in code blocks (reading view)                  |        ✅        |
 | Starship configuration               | Paste your `starship.toml` content (leave blank to use built-in Catppuccin Mocha preset)             |        -        |
+| Enable live preview enhancements     | Render code blocks, alert containers, badges, emojis, `<kbd>`, and link icons in live preview mode   |        ✅        |
 | Parse VitePress containers           | Convert `:::` syntax to alert containers, details blocks, and code groups (alert containers also supported in live preview) |        ✅        |
 | Process links                        | Enhance external and VitePress-style internal links                                                  |        ✅        |
 | Show external link favicons          | Fetch site favicons for external links via favicon.im                                                |        ✅        |

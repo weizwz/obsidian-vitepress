@@ -1,4 +1,5 @@
 import { MarkdownView, Plugin } from 'obsidian'
+import type { EditorView } from '@codemirror/view'
 import { VitePressSettingTab } from './settings'
 import { VitePressSettings, DEFAULT_SETTINGS } from './types/settings'
 import { getMessages, type LocaleMessages } from './i18n'
@@ -7,7 +8,7 @@ import { CodeEnhancer } from './features/codeEnhancer'
 import { LinkProcessor } from './features/linkProcessor'
 import { EmojiProcessor } from './features/emojiProcessor'
 import { BadgeProcessor } from './features/badgeProcessor'
-import { createLivePreviewExtension } from './features/livePreview'
+import { createLivePreviewExtension, refreshLivePreviewEffect } from './features/livePreview'
 
 export default class VitePressThemePlugin extends Plugin {
   settings!: VitePressSettings
@@ -85,6 +86,8 @@ export default class VitePressThemePlugin extends Plugin {
     const body = doc.body
     body.classList.add('vitepress-theme')
     body.classList.toggle('vp-feature-typography', this.settings.enableTypography)
+    body.classList.toggle('vp-feature-tables', this.settings.enableTables)
+    body.classList.toggle('vp-feature-kbd', this.settings.enableKbd)
     body.classList.toggle('vp-feature-containers', this.settings.enableContainers)
     body.classList.toggle('vp-feature-code-blocks', this.settings.enableCodeBlocks)
     body.classList.toggle(
@@ -95,6 +98,7 @@ export default class VitePressThemePlugin extends Plugin {
       'vp-feature-terminal-colors',
       this.settings.enableCodeBlocks && this.settings.enableTerminalColors
     )
+    body.classList.toggle('vp-feature-link-processing', this.settings.enableLinkProcessing)
     body.classList.toggle(
       'vp-feature-link-favicon',
       this.settings.enableLinkProcessing && this.settings.enableExternalLinkFavicon
@@ -112,10 +116,13 @@ export default class VitePressThemePlugin extends Plugin {
     body.classList.remove(
       'vitepress-theme',
       'vp-feature-typography',
+      'vp-feature-tables',
+      'vp-feature-kbd',
       'vp-feature-containers',
       'vp-feature-code-blocks',
       'vp-feature-line-numbers',
       'vp-feature-terminal-colors',
+      'vp-feature-link-processing',
       'vp-feature-link-favicon'
     )
     body.style.removeProperty('--vp-c-brand-1')
@@ -126,8 +133,13 @@ export default class VitePressThemePlugin extends Plugin {
 
   rerenderMarkdownViews() {
     this.app.workspace.iterateAllLeaves((leaf) => {
-      if (leaf.view instanceof MarkdownView && leaf.view.getMode() === 'preview') {
-        leaf.view.previewMode.rerender(true)
+      if (leaf.view instanceof MarkdownView) {
+        if (leaf.view.getMode() === 'preview') {
+          leaf.view.previewMode.rerender(true)
+        } else {
+          const cm = (leaf.view.editor as { cm?: EditorView } | undefined)?.cm
+          cm?.dispatch({ effects: refreshLivePreviewEffect.of(null) })
+        }
       }
     })
   }
