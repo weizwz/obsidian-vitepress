@@ -45,6 +45,14 @@
     - 光标正在编辑该链接原始 Markdown 语法时跳过图标插入，避免干扰编辑。
   - **行号链接跳转（`file.md#L10-L15`）**：当 `enableRelativeLinkResolution === true` 时，通过 `EditorView.domEventHandlers({ click })` 拦截命中 `#L\d+(-L\d+)?` 的链接点击，结合当前活动文件路径解析相对路径并打开目标文件。
 
+#### 2.4 按键标签（`<kbd>...</kbd>`）
+- **触发条件**：主题启用且处于 Live Preview（无需额外开关，跟随主题样式默认生效）。
+- **实现机制**：
+  - 对 `visibleRanges` 内包含 `<kbd` 的行匹配 `/<kbd(?:\s+([^>]*))?>(.*?)<\/kbd>/gi`，提取可选 `title` 属性与内部文本。
+  - 跳过代码块与行内代码；光标不在 `[from, to]` 区间内时，使用 `Decoration.replace({ widget: KbdWidget })` 渲染为 `<kbd class="vp-cm-kbd">`（使用 `textContent` 防 XSS，保留 `title` 提示）。
+  - 在 `styles.css` 中将阅读模式 `kbd` 样式选择器扩展至 `.markdown-source-view.is-live-preview .vp-cm-kbd`，复用按键立体边框、暗黑模式及 `:active` 按压效果。
+- **性能**：O(视口可见行)。
+
 ---
 
 ### 第二阶段（P1）：行级装饰特性

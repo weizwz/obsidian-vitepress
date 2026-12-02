@@ -11,6 +11,7 @@ const emojiMap = new Map<string, string>(Object.entries(emojiData))
 
 const EMOJI_REGEX = /:([a-zA-Z0-9_+-]+):/g
 const BADGE_REGEX = /<Badge\s+([^>]+?)\s*\/>/gi
+const KBD_REGEX = /<kbd(?:\s+([^>]*))?>(.*?)<\/kbd>/gi
 const MD_LINK_REGEX = /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
 const BARE_URL_REGEX = /(?<![(["'=])https?:\/\/[^\s<>)\]"']+/g
 const WIKI_LINK_REGEX = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g
@@ -91,6 +92,63 @@ class BadgeWidget extends WidgetType {
       cls: `vp-badge vp-badge-${this.type}`,
       text: this.text
     })
+  }
+}
+
+class KbdWidget extends WidgetType {
+  constructor(
+    private readonly text: string,
+    private readonly title: string
+  ) {
+    super()
+  }
+
+  eq(other: KbdWidget): boolean {
+    return other.text === this.text && other.title === this.title
+  }
+
+  ignoreEvent(event: Event): boolean {
+    return event.type === 'mousedown' || event.type === 'mouseup' || event.type === 'click'
+  }
+
+  toDOM(view: EditorView): HTMLElement {
+    const el = document.createElement('kbd')
+    el.className = 'vp-cm-kbd'
+    el.textContent = this.text
+    if (this.title) {
+      el.setAttribute('title', this.title)
+    }
+    el.addEventListener('mousedown', (event) => {
+      if (event.button !== 0) return
+      if (!view.state.field(editorLivePreviewField, false)) return
+
+      event.preventDefault()
+      event.stopPropagation()
+
+      let pos: number | null
+      try {
+        pos = view.posAtDOM(el)
+      } catch {
+        pos = view.posAtCoords({ x: event.clientX, y: event.clientY })
+      }
+      if (pos === null) return
+
+      const line = view.state.doc.lineAt(pos)
+      const offsetInLine = pos - line.from
+      KBD_REGEX.lastIndex = 0
+      let m: RegExpExecArray | null
+      while ((m = KBD_REGEX.exec(line.text)) !== null) {
+        const mStart = m.index
+        const mEnd = mStart + m[0].length
+        if (offsetInLine >= mStart && offsetInLine <= mEnd) {
+          const anchor = line.from + mEnd - '</kbd>'.length
+          view.focus()
+          view.dispatch({ selection: { anchor } })
+          return
+        }
+      }
+    })
+    return el
   }
 }
 
@@ -504,10 +562,6 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
         const enableContainerStyles = plugin.settings.enableContainers
         const enableContainers = enableContainerStyles && plugin.settings.enableContainerParser
 
-        if (!enableEmoji && !enableBadge && !enableLink && !enableCodeBlocks && !enableContainerStyles) {
-          return Decoration.none
-        }
-
         if (view.visibleRanges.length === 0) {
           return Decoration.none
         }
@@ -789,6 +843,30 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
                   to: mTo,
                   order: 1,
                   deco: Decoration.replace({ widget: new BadgeWidget(badgeType, badgeText) })
+                })
+              }
+            }
+
+            if (text.includes('<kbd') || text.includes('<KBD')) {
+              KBD_REGEX.lastIndex = 0
+              let m: RegExpExecArray | null
+              while ((m = KBD_REGEX.exec(text)) !== null) {
+                const mFrom = line.from + m.index
+                const mTo = mFrom + m[0].length
+                if (isInsideRanges(inlineCodeRanges, mFrom, mTo) || isSelectionOverlapping(state, mFrom, mTo)) continue
+
+                const kbdText = m[2]
+                if (!kbdText) continue
+
+                const attrs = m[1] || ''
+                const titleMatch = attrs.match(/\btitle\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
+                const title = titleMatch ? (titleMatch[1] ?? titleMatch[2] ?? '') : ''
+
+                pending.push({
+                  from: mFrom,
+                  to: mTo,
+                  order: 1,
+                  deco: Decoration.replace({ widget: new KbdWidget(kbdText, title) })
                 })
               }
             }

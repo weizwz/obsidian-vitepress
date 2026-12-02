@@ -992,7 +992,8 @@ body.vitepress-theme.vp-feature-containers .callout[data-callout='caution'] .cal
 /* ────────────────────────────────────────────────────────
  * Keyboard Keys Styles
  * ──────────────────────────────────────────────────────── */
-body.vitepress-theme .markdown-rendered kbd {
+body.vitepress-theme .markdown-rendered kbd,
+body.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
   margin: 0 4px;
   display: inline-block;
   min-width: 32px;
@@ -1017,7 +1018,13 @@ body.vitepress-theme .markdown-rendered kbd[title] {
   cursor: help;
 }
 
-body.theme-dark.vitepress-theme .markdown-rendered kbd {
+body.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
+  cursor: text;
+  user-select: text;
+}
+
+body.theme-dark.vitepress-theme .markdown-rendered kbd,
+body.theme-dark.vitepress-theme .markdown-source-view.is-live-preview .vp-cm-kbd {
   color: var(--text-normal);
   border-color: #475569;
   box-shadow:
