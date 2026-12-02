@@ -423,6 +423,7 @@ export class VitePressSettingTab extends PluginSettingTab {
             toggle.setValue(this.plugin.settings.showCodeLineNumbers).onChange(async (value) => {
               this.plugin.settings.showCodeLineNumbers = value
               await this.plugin.saveSettings()
+              this.plugin.updateTheme()
               this.plugin.rerenderMarkdownViews()
             })
           )

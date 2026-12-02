@@ -88,14 +88,14 @@ Main features:
 | Follow Obsidian theme                | Automatically adapt brand colors to match Obsidian accent color                                      |        ✅        |
 | Custom primary color                 | Brand color for links and accents when not following Obsidian theme                                  |    `#409eff`    |
 | Enable typography styles             | Apply VitePress typography (headings, links, lists, and line height)                                 |        ✅        |
-| Enable code block styles             | Apply VitePress-style code blocks (window header, language labels, and code groups)                  |        ✅        |
+| Enable code block styles             | Apply VitePress-style code blocks (window header, filename, and code groups)                         |        ✅        |
 | Enable container styles              | Apply VitePress-style alert and collapsible container styles                                         |        ✅        |
 | Code block corner radius             | Border radius in pixels for code blocks and code groups (0–16 px)                                    |       `8`       |
-| Show line numbers                    | Display line numbers alongside code blocks in reading view                                           |        ✅        |
+| Show line numbers                    | Display line numbers alongside multi-line code blocks in reading and live preview modes              |        ✅        |
 | Code line highlights and annotations | Support `{1,3-5}` line highlights and `[!code focus/++/--/error/warning]` markers                    |        ✅        |
 | Terminal and ANSI colors             | Restore Starship prompt capsules and ANSI color codes in code blocks (reading view)                  |        ❌        |
 | Starship configuration               | Paste your `starship.toml` content (leave blank to use built-in Catppuccin Mocha preset)             |        -        |
-| Parse VitePress containers           | Convert `:::` syntax to alert containers, details blocks, and code groups                            |        ✅        |
+| Parse VitePress containers           | Convert `:::` syntax to alert containers, details blocks, and code groups (alert containers also supported in live preview) |        ✅        |
 | Process links                        | Enhance external and VitePress-style internal links                                                  |        ✅        |
 | Show external link favicons          | Fetch site favicons for external links via favicon.im                                                |        ✅        |
 | Resolve relative links               | Resolve VitePress-style relative paths and `#L10-L15` line highlight links                           |        ✅        |

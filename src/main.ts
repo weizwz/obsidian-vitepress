@@ -88,6 +88,10 @@ export default class VitePressThemePlugin extends Plugin {
     body.classList.toggle('vp-feature-containers', this.settings.enableContainers)
     body.classList.toggle('vp-feature-code-blocks', this.settings.enableCodeBlocks)
     body.classList.toggle(
+      'vp-feature-line-numbers',
+      this.settings.enableCodeBlocks && this.settings.showCodeLineNumbers
+    )
+    body.classList.toggle(
       'vp-feature-terminal-colors',
       this.settings.enableCodeBlocks && this.settings.enableTerminalColors
     )
@@ -110,6 +114,7 @@ export default class VitePressThemePlugin extends Plugin {
       'vp-feature-typography',
       'vp-feature-containers',
       'vp-feature-code-blocks',
+      'vp-feature-line-numbers',
       'vp-feature-terminal-colors',
       'vp-feature-link-favicon'
     )

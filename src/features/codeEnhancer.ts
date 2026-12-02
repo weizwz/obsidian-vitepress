@@ -317,6 +317,7 @@ export class CodeEnhancer {
     if (existingNumbers) {
       existingNumbers.remove()
     }
+    wrapper.classList.remove('has-line-numbers')
 
     if (showLineNumbers && lines.length > 1) {
       this.renderLineNumbers(wrapper, pre, lineClasses)

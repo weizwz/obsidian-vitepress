@@ -21,7 +21,7 @@ export const zh: LocaleMessages = {
     },
     enableCodeBlocks: {
       name: '启用代码块样式',
-      desc: '应用 VitePress 风格代码块（窗口顶栏、语言标签与代码组）'
+      desc: '应用 VitePress 风格代码块（窗口顶栏、文件名与代码组）'
     },
     enableContainers: {
       name: '启用容器样式',
@@ -37,7 +37,7 @@ export const zh: LocaleMessages = {
     },
     showCodeLineNumbers: {
       name: '显示代码行号',
-      desc: '在阅读模式下为代码块左侧显示行号'
+      desc: '在阅读模式与实时预览下为多行代码块左侧显示行号'
     },
     enableCodeLineAnnotations: {
       name: '代码块高亮与标记',
@@ -54,7 +54,7 @@ export const zh: LocaleMessages = {
     },
     enableContainerParser: {
       name: '解析 VitePress 容器',
-      desc: '将 ::: 语法解析并渲染为提示容器、折叠块和代码组'
+      desc: '将 ::: 语法解析并渲染为提示容器、折叠块和代码组（实时预览支持提示容器）'
     },
     enableLinkProcessing: {
       name: '处理链接',

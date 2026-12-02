@@ -47,6 +47,7 @@ interface FencedLineMeta {
   lang: string
   filename: string
   codeLineNo: number
+  lineCount: number
   classes: string[]
   hasFocusBlock: boolean
 }
@@ -145,12 +146,6 @@ class CodeHeaderWidget extends WidgetType {
       textSpan.textContent = this.filename
       titleEl.appendChild(textSpan)
       wrapper.appendChild(titleEl)
-    }
-    if (this.lang) {
-      const langSpan = document.createElement('span')
-      langSpan.className = 'vp-cm-code-lang'
-      langSpan.textContent = this.lang
-      wrapper.appendChild(langSpan)
     }
     return wrapper
   }
@@ -344,6 +339,7 @@ function collectFencedCodeMeta(
 
   const flushBlock = () => {
     if (blockLines.length === 0) return
+    const lineCount = codeLineNo
     for (const item of blockLines) {
       if (item.lineNo < minLine || item.lineNo > maxLine) continue
       result.set(item.lineNo, {
@@ -351,6 +347,7 @@ function collectFencedCodeMeta(
         lang,
         filename,
         codeLineNo: item.codeLineNo,
+        lineCount,
         classes: Array.from(item.classes),
         hasFocusBlock: blockHasFocus
       })
@@ -390,6 +387,7 @@ function collectFencedCodeMeta(
             lang,
             filename,
             codeLineNo: 0,
+            lineCount: 0,
             classes: [],
             hasFocusBlock: false
           })
@@ -406,6 +404,7 @@ function collectFencedCodeMeta(
           lang,
           filename,
           codeLineNo: 0,
+          lineCount: 0,
           classes: [],
           hasFocusBlock: false
         })
@@ -568,6 +567,7 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
               } else if (lineNo === block.endLine) {
                 classes.push('vp-cm-container-end')
                 if (!isSelectionOverlapping(state, line.from, line.to)) {
+                  classes.push('vp-cm-container-end-hidden')
                   pending.push({
                     from: line.from,
                     to: line.to,
@@ -607,8 +607,9 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
               addLineDecoration(lineDecos, line.from, classes)
             } else {
               const classes = ['vp-cm-code-line']
+              if (meta.filename) classes.push('vp-cm-code-has-title')
               const attrs: Record<string, string> = {}
-              if (showLineNumbers) {
+              if (showLineNumbers && meta.lineCount > 1) {
                 classes.push('vp-cm-has-line-number')
                 attrs['data-vp-line'] = String(meta.codeLineNo)
               }

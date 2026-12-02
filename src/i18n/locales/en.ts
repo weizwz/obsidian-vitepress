@@ -131,7 +131,7 @@ export const en: LocaleMessages = {
     },
     enableCodeBlocks: {
       name: 'Enable code block styles',
-      desc: 'Apply VitePress-style code blocks with window header and language labels'
+      desc: 'Apply VitePress-style code blocks with window header, filename, and code groups'
     },
     enableContainers: {
       name: 'Enable container styles',
@@ -147,7 +147,7 @@ export const en: LocaleMessages = {
     },
     showCodeLineNumbers: {
       name: 'Show line numbers',
-      desc: 'Display line numbers alongside code blocks in reading view'
+      desc: 'Display line numbers alongside multi-line code blocks in reading and live preview modes'
     },
     enableCodeLineAnnotations: {
       name: 'Code line highlights and annotations',
@@ -164,7 +164,7 @@ export const en: LocaleMessages = {
     },
     enableContainerParser: {
       name: 'Parse VitePress containers',
-      desc: 'Convert ::: syntax to styled containers and code groups'
+      desc: 'Convert ::: syntax to styled containers and code groups (alert containers also supported in live preview)'
     },
     enableLinkProcessing: {
       name: 'Process links',
