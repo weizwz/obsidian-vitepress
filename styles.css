@@ -1415,6 +1415,10 @@ body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-previe
   pointer-events: none;
 }
 
+body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-begin:not(.vp-cm-code-header-compact) {
+  line-height: 22px;
+}
+
 body.vitepress-theme.vp-feature-code-blocks .markdown-source-view.is-live-preview .cm-line.vp-cm-code-begin.vp-cm-code-header-compact {
   padding: 12px 16px 0 12px;
   line-height: 12px;
@@ -1436,6 +1440,11 @@ body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header {
   font-size: 14px;
   line-height: inherit;
   color: var(--text-muted);
+}
+
+body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header.has-title {
+  height: 22px;
+  line-height: 22px;
 }
 
 body.vitepress-theme.vp-feature-code-blocks .vp-cm-code-header:not(.has-title) {

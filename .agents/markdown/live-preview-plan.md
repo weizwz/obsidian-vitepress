@@ -2,10 +2,13 @@
 
 ## 1. 设计原则与性能红线
 
-1. **模式隔离**：通过 Obsidian 提供的 `editorLivePreviewField` 判断当前编辑器是否处于实时预览模式。源码模式（Source Mode）下直接返回 `Decoration.none`，保持零干扰。
-2. **视口局部计算（O(视口)）**：`ViewPlugin` 仅遍历 `view.visibleRanges`，严禁在 `update` 中扫描全文或全量构建 AST。
-3. **光标感知回退**：任何 `Decoration.replace` / 样式隐藏均需判断 `state.selection.ranges` 是否与目标区间重叠。光标进入或选中时立即回退为原始 Markdown 源码，保证编辑体验与光标位置准确。
-4. **复用现有能力**：
+1. **视觉与布局一致**：实时预览的样式应与阅读模式保持一致；进入或退出编辑态时，尽量不改变或完全不改变布局（零跳动），减少对用户输入的感知与打断。
+   - **常驻锚点与等高占位**：窗口信号灯等容器级装饰挂载在始终存在的行容器（如 `.cm-line.vp-cm-code-begin::before`）上，避免因 Widget 销毁导致元素闪烁或行高塌陷；有标题的代码块与提示容器在编辑态和非编辑态保持完全一致的 `padding` 与固定行高。
+   - **输入无感辅助**：针对 Obsidian 原生自动配对带来的编辑割裂（如删除空代码块开头 ```` ``` ```` 时残留闭合 ```` ``` ````），通过高优先级 `keymap` 联动清理，减少手动善后。
+2. **模式隔离**：通过 Obsidian 提供的 `editorLivePreviewField` 判断当前编辑器是否处于实时预览模式。源码模式（Source Mode）下直接返回 `Decoration.none`，保持零干扰。
+3. **视口局部计算（O(视口)）**：`ViewPlugin` 仅遍历 `view.visibleRanges`，严禁在 `update` 中扫描全文或全量构建 AST。
+4. **光标感知回退**：任何 `Decoration.replace` / 样式隐藏均需判断 `state.selection.ranges` 是否与目标区间重叠。光标进入或选中时立即回退为原始 Markdown 源码，保证编辑体验与光标位置准确。
+5. **复用现有能力**：
    - `vite.config.mts` 已将 `@codemirror/view`、`@codemirror/state`、`@codemirror/language` 设为 `external`，无需新增构建依赖。
    - 复用 `emojiData`、`styles.css` 中的 `.vp-badge` / `.vp-badge-*` 样式及 `LinkProcessor` 的相对路径与行号跳转逻辑。
 
@@ -46,10 +49,11 @@
 
 ### 第二阶段（P1）：行级装饰特性
 
-1. **代码块增强（语言标签 / 文件名 / 行号 / 行高亮 / diff / 告警）**：
+1. **代码块增强（信号灯 / 文件名 / 行号 / 行高亮 / diff / 告警）**：
    - 使用 `ViewPlugin` 扫描 `visibleRanges` 内的代码块行（`HyperMD-codeblock`）。
    - 解析首行 fence 的 `[filename]` 与 `{1,3-5}`，以及行尾 `[!code highlight/++/--/focus/error/warning]` 注释，通过 `Decoration.line` 叠加行背景/边框 class，不替换文本节点以保留原生高亮与编辑。
-   - 首行 fence 在光标离开时挂载语言标签与文件名 Widget。
+   - **零跳动标题栏**：红黄绿信号灯常驻 `.cm-line.vp-cm-code-begin::before`；首行固定与阅读模式一致的留白与行高（有标题时编辑态与非编辑态等高零跳动，无标题时编辑态在信号灯下方展开源码输入）。
+   - **空围栏退格联动**：通过 `Prec.highest` 注册 `Backspace` 拦截，当删除空代码块（同行 ```` ```|``` ```` 或跨行 ```` ```\n``` ````）开头的 ```` ``` ```` 时，自动清理对应的闭合 ```` ``` ````。
 2. **提示容器（`::: info` / `note` / `tip` / `important` / `warning` / `danger` / `caution`）**：
    - 仿照 Obsidian Callout 方式，使用 `StateField` 轻量扫描 `:::` 边界（仅 `docChanged` 时更新区间），结合 `visibleRanges` 为容器内各行添加 `Decoration.line` 边框与背景色，保留内部所有 Markdown 的实时预览与编辑能力。
 3. **引用块（Blockquote，`>`）**：
