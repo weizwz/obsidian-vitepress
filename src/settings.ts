@@ -12,6 +12,13 @@ export class VitePressSettingTab extends PluginSettingTab {
     this.plugin = plugin
   }
 
+  private refreshSettingTab(fullUpdate = false): void {
+    const method = Reflect.get(this, fullUpdate ? 'update' : 'refreshDomState')
+    if (typeof method === 'function') {
+      method.call(this)
+    }
+  }
+
   getControlValue(key: string): unknown {
     return this.plugin.settings[key as keyof VitePressSettings]
   }
@@ -24,11 +31,11 @@ export class VitePressSettingTab extends PluginSettingTab {
     switch (settingKey) {
       case 'language':
         this.plugin.rerenderMarkdownViews()
-        this.update()
+        this.refreshSettingTab(true)
         break
       case 'followObsidianTheme':
         this.plugin.updateTheme()
-        this.refreshDomState()
+        this.refreshSettingTab(false)
         break
       case 'customPrimaryColor':
       case 'enableTypography':
@@ -40,13 +47,13 @@ export class VitePressSettingTab extends PluginSettingTab {
       case 'enableLinkProcessing':
         this.plugin.updateTheme()
         this.plugin.rerenderMarkdownViews()
-        this.refreshDomState()
+        this.refreshSettingTab(false)
         break
       case 'enableExternalLinkFavicon':
       case 'enableTerminalColors':
         this.plugin.updateTheme()
         this.plugin.rerenderMarkdownViews()
-        this.refreshDomState()
+        this.refreshSettingTab(false)
         break
       case 'starshipConfig':
         this.plugin.rerenderMarkdownViews()
@@ -287,7 +294,7 @@ export class VitePressSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings()
                     this.plugin.updateTheme()
                     this.plugin.rerenderMarkdownViews()
-                    this.update()
+                    this.refreshSettingTab(true)
                     new Notice(msg.resetDefaults.notice)
                   })
               )

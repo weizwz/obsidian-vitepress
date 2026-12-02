@@ -145,15 +145,15 @@ function renderStarshipLine(lineEl: HTMLElement, rule: StarshipRule): boolean {
     new Set(rule.transitions.map((t) => t.symbol).filter(Boolean))
   )
 
-  const fragment = activeDocument.createDocumentFragment()
+  const nodes: Node[] = []
   if (leadingLen > 0) {
-    fragment.appendChild(activeDocument.createTextNode(lineText.slice(0, leadingLen)))
+    nodes.push(activeDocument.createTextNode(lineText.slice(0, leadingLen)))
   }
 
   const openStyle: SegmentStyle = {
     fg: rule.openCap.style.fg || rule.slots[0]?.bg
   }
-  fragment.appendChild(createCapSpan(rule.openCap.symbol, openStyle))
+  nodes.push(createCapSpan(rule.openCap.symbol, openStyle))
 
   if (sepSymbols.length > 0) {
     const escaped = sepSymbols.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -173,40 +173,40 @@ function renderStarshipLine(lineEl: HTMLElement, rule: StarshipRule): boolean {
               fg: prevSlot?.bg,
               bg: nextSlot?.bg
             }
-        fragment.appendChild(createCapSpan(token, transStyle))
+        nodes.push(createCapSpan(token, transStyle))
         slotIdx++
         transIdx++
       } else if (token.length > 0) {
         const slotStyle = rule.slots[Math.min(slotIdx, Math.max(0, rule.slots.length - 1))] || {}
-        fragment.appendChild(createStyledSpan(token, slotStyle))
+        nodes.push(createStyledSpan(token, slotStyle))
       }
     }
   } else {
     const slotStyle = rule.slots[0] || {}
-    fragment.appendChild(createStyledSpan(innerPrompt, slotStyle))
+    nodes.push(createStyledSpan(innerPrompt, slotStyle))
   }
 
   const lastSlotBg = rule.slots[rule.slots.length - 1]?.bg
   const closeStyle: SegmentStyle = {
     fg: rule.closeCap.style.fg || lastSlotBg
   }
-  fragment.appendChild(createCapSpan(rule.closeCap.symbol, closeStyle))
+  nodes.push(createCapSpan(rule.closeCap.symbol, closeStyle))
 
   const afterClose = trimmed.slice(afterCloseOffset)
   const spaceAfterClose = afterClose.match(/^\s*/)
   const spaceLen = spaceAfterClose ? spaceAfterClose[0].length : 0
   if (spaceLen > 0) {
-    fragment.appendChild(activeDocument.createTextNode(afterClose.slice(0, spaceLen)))
+    nodes.push(activeDocument.createTextNode(afterClose.slice(0, spaceLen)))
     afterCloseOffset += spaceLen
   }
 
   const rest = trimmed.slice(afterCloseOffset)
   for (const ch of rule.characters) {
     if (rest.startsWith(ch.symbol)) {
-      fragment.appendChild(createStyledSpan(ch.symbol, ch.style, 'vp-term-char'))
+      nodes.push(createStyledSpan(ch.symbol, ch.style, 'vp-term-char'))
       afterCloseOffset += ch.symbol.length
       if (rest[ch.symbol.length] === ' ') {
-        fragment.appendChild(activeDocument.createTextNode(' '))
+        nodes.push(activeDocument.createTextNode(' '))
         afterCloseOffset += 1
       }
       break
@@ -215,7 +215,10 @@ function renderStarshipLine(lineEl: HTMLElement, rule: StarshipRule): boolean {
 
   const totalPrefixLen = leadingLen + afterCloseOffset
   stripPrefixChars(lineEl, totalPrefixLen)
-  lineEl.insertBefore(fragment, lineEl.firstChild)
+  const anchor = lineEl.firstChild
+  for (const node of nodes) {
+    lineEl.insertBefore(node, anchor)
+  }
   lineEl.dataset.vpTermProcessed = 'true'
   return true
 }
@@ -226,7 +229,7 @@ function renderAnsiLine(lineEl: HTMLElement): boolean {
     return false
   }
 
-  const fragment = activeDocument.createDocumentFragment()
+  const nodes: Node[] = []
   let currentStyle: SegmentStyle = {}
   let lastIndex = 0
 
@@ -236,9 +239,9 @@ function renderAnsiLine(lineEl: HTMLElement): boolean {
     const chunk = lineText.slice(lastIndex, match.index)
     if (chunk) {
       if (currentStyle.fg || currentStyle.bg || currentStyle.bold || currentStyle.italic) {
-        fragment.appendChild(createStyledSpan(chunk, currentStyle))
+        nodes.push(createStyledSpan(chunk, currentStyle))
       } else {
-        fragment.appendChild(activeDocument.createTextNode(chunk))
+        nodes.push(activeDocument.createTextNode(chunk))
       }
     }
 
@@ -294,14 +297,16 @@ function renderAnsiLine(lineEl: HTMLElement): boolean {
   const tail = lineText.slice(lastIndex)
   if (tail) {
     if (currentStyle.fg || currentStyle.bg || currentStyle.bold || currentStyle.italic) {
-      fragment.appendChild(createStyledSpan(tail, currentStyle))
+      nodes.push(createStyledSpan(tail, currentStyle))
     } else {
-      fragment.appendChild(activeDocument.createTextNode(tail))
+      nodes.push(activeDocument.createTextNode(tail))
     }
   }
 
   lineEl.empty()
-  lineEl.appendChild(fragment)
+  for (const node of nodes) {
+    lineEl.appendChild(node)
+  }
   lineEl.dataset.vpTermProcessed = 'true'
   return true
 }

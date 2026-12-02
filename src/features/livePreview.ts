@@ -65,11 +65,11 @@ class EmojiWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const span = document.createElement('span')
-    span.className = 'vp-cm-emoji'
-    span.textContent = this.emoji
-    span.title = `:${this.shortcode}:`
-    return span
+    return createSpan({
+      cls: 'vp-cm-emoji',
+      text: this.emoji,
+      attr: { title: `:${this.shortcode}:` }
+    })
   }
 }
 
@@ -86,10 +86,10 @@ class BadgeWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const span = document.createElement('span')
-    span.className = `vp-badge vp-badge-${this.type}`
-    span.textContent = this.text
-    return span
+    return createSpan({
+      cls: `vp-badge vp-badge-${this.type}`,
+      text: this.text
+    })
   }
 }
 
@@ -106,8 +106,9 @@ class LinkIconWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const span = document.createElement('span')
-    span.className = `vp-cm-link-icon vp-cm-link-${this.kind}`
+    const span = createSpan({
+      cls: `vp-cm-link-icon vp-cm-link-${this.kind}`
+    })
     if (this.faviconUrl) {
       span.style.setProperty('--link-favicon', `url(${this.faviconUrl})`)
     }
@@ -128,24 +129,16 @@ class CodeHeaderWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const wrapper = document.createElement('span')
-    wrapper.className = 'vp-cm-code-header'
+    const wrapper = createSpan({ cls: 'vp-cm-code-header' })
     if (this.filename) {
-      wrapper.classList.add('has-title')
-      const titleEl = document.createElement('span')
-      titleEl.className = 'vp-cm-code-title'
+      wrapper.addClass('has-title')
+      const titleEl = wrapper.createSpan({ cls: 'vp-cm-code-title' })
       const iconSvg = getCodeIconSvg(this.filename, this.lang)
       if (iconSvg) {
-        const iconSpan = document.createElement('span')
-        iconSpan.className = 'vp-cm-code-title-icon'
+        const iconSpan = titleEl.createSpan({ cls: 'vp-cm-code-title-icon' })
         appendCodeIcon(iconSpan, iconSvg)
-        titleEl.appendChild(iconSpan)
       }
-      const textSpan = document.createElement('span')
-      textSpan.className = 'vp-cm-code-title-text'
-      textSpan.textContent = this.filename
-      titleEl.appendChild(textSpan)
-      wrapper.appendChild(titleEl)
+      titleEl.createSpan({ cls: 'vp-cm-code-title-text', text: this.filename })
     }
     return wrapper
   }
@@ -164,24 +157,20 @@ class ContainerHeaderWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const header = document.createElement('span')
-    header.className = `vp-cm-container-header vp-cm-container-header-${this.type}`
+    const header = createSpan({
+      cls: `vp-cm-container-header vp-cm-container-header-${this.type}`
+    })
     const iconSvg = CONTAINER_SVG_ICONS[this.type]
     if (iconSvg) {
-      const iconSpan = document.createElement('span')
-      iconSpan.className = 'vp-cm-container-icon'
+      const iconSpan = header.createSpan({ cls: 'vp-cm-container-icon' })
       const parser = new DOMParser()
       const svgDoc = parser.parseFromString(iconSvg, 'image/svg+xml')
       const svgEl = svgDoc.documentElement
       if (svgEl && svgEl.nodeName === 'svg') {
         iconSpan.appendChild(svgEl)
       }
-      header.appendChild(iconSpan)
     }
-    const titleSpan = document.createElement('span')
-    titleSpan.className = 'vp-cm-container-title'
-    titleSpan.textContent = this.title
-    header.appendChild(titleSpan)
+    header.createSpan({ cls: 'vp-cm-container-title', text: this.title })
     return header
   }
 }
@@ -192,9 +181,7 @@ class ContainerFooterWidget extends WidgetType {
   }
 
   toDOM(): HTMLElement {
-    const span = document.createElement('span')
-    span.className = 'vp-cm-container-footer'
-    return span
+    return createSpan({ cls: 'vp-cm-container-footer' })
   }
 }
 
@@ -568,6 +555,10 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
                 classes.push('vp-cm-container-end')
                 if (!isSelectionOverlapping(state, line.from, line.to)) {
                   classes.push('vp-cm-container-end-hidden')
+                  if (block.endLine - 1 >= fromLine) {
+                    const prevLine = state.doc.line(block.endLine - 1)
+                    addLineDecoration(lineDecos, prevLine.from, ['vp-cm-container-last-visible'])
+                  }
                   pending.push({
                     from: line.from,
                     to: line.to,
@@ -580,6 +571,19 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
               addLineDecoration(lineDecos, line.from, classes)
             }
           }
+
+          const maxCheckLine = Math.min(state.doc.lines, maxLine + 1)
+          const isQuoteLine = (lineNo: number): boolean => {
+            if (lineNo < 1 || lineNo > state.doc.lines) return false
+            if (fencedMeta.has(lineNo)) return false
+            return /^\s*>/.test(state.doc.line(lineNo).text)
+          }
+          for (let lineNo = minLine; lineNo <= maxLine; lineNo++) {
+            if (isQuoteLine(lineNo) && (lineNo === state.doc.lines || (lineNo < maxCheckLine && !isQuoteLine(lineNo + 1)))) {
+              const line = state.doc.line(lineNo)
+              addLineDecoration(lineDecos, line.from, ['vp-cm-quote-end'])
+            }
+          }
         }
 
         if (enableCodeBlocks) {
@@ -589,8 +593,8 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
             if (meta.kind === 'begin') {
               const classes = ['vp-cm-code-begin']
               if (meta.filename) classes.push('vp-cm-code-has-title')
-              addLineDecoration(lineDecos, line.from, classes)
               if (!isSelectionOverlapping(state, line.from, line.to)) {
+                if (!meta.filename) classes.push('vp-cm-code-header-compact')
                 pending.push({
                   from: line.from,
                   to: line.to,
@@ -599,10 +603,26 @@ export function createLivePreviewExtension(plugin: VitePressThemePlugin): Extens
                 })
                 replacedLines.add(lineNo)
               }
+              addLineDecoration(lineDecos, line.from, classes)
             } else if (meta.kind === 'end') {
               const classes = ['vp-cm-code-end']
-              if (!isSelectionOverlapping(state, line.from, line.to)) {
+              const isHidden = !isSelectionOverlapping(state, line.from, line.to)
+              if (isHidden) {
                 classes.push('vp-cm-code-end-hidden')
+              }
+              const prevMeta = fencedMeta.get(lineNo - 1)
+              if (prevMeta) {
+                const prevLine = state.doc.line(lineNo - 1)
+                const prevClasses: string[] = []
+                if (prevMeta.kind === 'line') {
+                  prevClasses.push('vp-cm-code-last-line')
+                }
+                if (isHidden) {
+                  prevClasses.push('vp-cm-code-last-visible')
+                }
+                if (prevClasses.length > 0) {
+                  addLineDecoration(lineDecos, prevLine.from, prevClasses)
+                }
               }
               addLineDecoration(lineDecos, line.from, classes)
             } else {
